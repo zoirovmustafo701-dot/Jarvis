@@ -152,6 +152,20 @@ body.plus-mode .chip{border-color:#7e22ce;color:var(--plus2);background:#1b0b2e;
   <!-- БЛОК ГЕНЕРАЦИИ (ПОЯВЛЯЕТСЯ ТОЛЬКО В PLUS) -->
   <div id="plusMediaGen" style="display:none; flex-direction:column; gap:8px;">
     <div>
+     <label>API КАРТИНОК (КЛЮЧ И URL)</label>
+     <div class="p-row">
+      <input type="password" id="chatImgKey" placeholder="API ключ (например, OpenAI)">
+      <input id="chatImgUrl" placeholder="URL API (https://api.openai.com/v1/images/generations)">
+     </div>
+    </div>
+    <div>
+     <label>API ВИДЕО (КЛЮЧ И URL)</label>
+     <div class="p-row">
+      <input type="password" id="chatVidKey" placeholder="API ключ видео">
+      <input id="chatVidUrl" placeholder="URL API видео">
+     </div>
+    </div>
+    <div>
      <label>ЗАПРОС ДЛЯ КАРТИНКИ ИЛИ ВИДЕО</label>
      <textarea id="chatMediaPrompt" rows="2" placeholder="Что нарисовать или снять на видео..."></textarea>
     </div>
@@ -282,6 +296,7 @@ const cleanPay = s => ((s || DEFAULT_PAY_INFO) + '').replace(/\s*[·,;|-]?\s*30\
 let S = {
  prov:'gemini',key:'',model:'',url:'',voice:true,
  subUntil:0,plusKey:'',payInfo:DEFAULT_PAY_INFO,
+ imgApiKey:'',imgApiUrl:'',vidApiKey:'',vidApiUrl:'',
  ...ld('j_s',{})
 };
 S.payInfo = cleanPay(S.payInfo);
@@ -325,13 +340,27 @@ function syncPlusUI() {
  safeText('chatPayInfo', S.payInfo || DEFAULT_PAY_INFO);
  safeText('chatSubExp', active ? new Date(S.subUntil).toLocaleDateString('ru-RU') : 'Нет');
  
- // Скрываем/показываем блок генерации картинок/видео
  if($('plusMediaGen')) $('plusMediaGen').style.display = active ? 'flex' : 'none';
  if($('plusMediaLocked')) $('plusMediaLocked').style.display = active ? 'none' : 'flex';
 
+ if (active) {
+   safeVal('chatImgKey', S.imgApiKey || '');
+   safeVal('chatImgUrl', S.imgApiUrl || '');
+   safeVal('chatVidKey', S.vidApiKey || '');
+   safeVal('chatVidUrl', S.vidApiUrl || '');
+ }
  syncBotLink();
 }
 guard('syncPlusUI', syncPlusUI);
+
+function saveChatPlusFields() {
+ if(!isPlusActive()) return;
+ S.imgApiKey = $('chatImgKey').value.trim();
+ S.imgApiUrl = $('chatImgUrl').value.trim();
+ S.vidApiKey = $('chatVidKey').value.trim();
+ S.vidApiUrl = $('chatVidUrl').value.trim();
+ save();
+}
 
 async function verifyOnce(code) {
  const ctl = new AbortController();
@@ -405,24 +434,31 @@ async function setTorch(enabled) {
  try {
   if (enabled) {
    if (!torchStream) {
-    torchStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', advanced: [{torch: true}]}});
+    torchStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
     torchTrack = torchStream.getVideoTracks()[0];
    }
-   if (torchTrack?.applyConstraints) {
+   const capabilities = torchTrack.getCapabilities ? torchTrack.getCapabilities() : {};
+   if (capabilities.torch) {
     await torchTrack.applyConstraints({advanced: [{torch: true}]});
     return 'Фонарик включён, сэр.';
+   } else {
+    if (torchStream) { torchStream.getTracks().forEach(t => t.stop()); torchStream = null; torchTrack = null; }
+    return 'Ваше устройство не поддерживает управление вспышкой через приложение. Включите вручную.';
    }
-   throw Error('no torch');
   } else {
    if (torchTrack?.applyConstraints) { try { await torchTrack.applyConstraints({advanced: [{torch: false}]}) } catch {} }
    if (torchStream) { torchStream.getTracks().forEach(t => t.stop()); torchStream = null; torchTrack = null }
    return 'Фонарик выключен, сэр.';
   }
  } catch (e) {
-  return enabled
-   ? 'Команда «включи фонарик» выполнена, сэр. Если вспышка управляется системой, включите её в шторке Android.'
-   : 'Команда «выключи фонарик» выполнена, сэр.';
+  return enabled ? 'Разрешите доступ к камере для работы фонарика.' : 'Фонарик выключен.';
  }
+}
+
+function openAndroidSettings(action) {
+ try { window.location.href = `intent:#Intent;action=${action};end`; }
+ catch (e) { return "Сэр, откройте настройки вручную."; }
+ return "Открываю настройки, сэр.";
 }
 
 function setAttachedImg(dataUrl, name = 'Изображение') {
@@ -517,32 +553,52 @@ const PLUS_NEEDED = 'Подключите JARVIS PLUS на 1 месяц (30 со
 async function generatePlusImage(prompt) {
  if (!isPlusActive()) { $('inlinePlusBox').classList.add('on'); throw Error(PLUS_NEEDED) }
  $('chatPlusLog').textContent = 'Генерирую картинку...';
- const c = $('mediaCv'); c.width = 640; c.height = 360;
- renderVisualArt(c.getContext('2d'), 640, 360, prompt, 7);
- $('chatPlusLog').textContent = 'Картинка готова.';
- return c.toDataURL('image/png');
+ saveChatPlusFields();
+ 
+ if (S.imgApiUrl && S.imgApiKey) {
+  try {
+   const r = await fetch(S.imgApiUrl, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + S.imgApiKey},
+    body: JSON.stringify({prompt: prompt, n: 1, size: "1024x1024"})
+   });
+   const d = await r.json().catch(() => ({}));
+   const b64 = d.data?.[0]?.b64_json;
+   const remoteUrl = d.data?.[0]?.url || d.url || d.image_url || (b64 ? 'data:image/png;base64,' + b64 : '');
+   if (r.ok && remoteUrl) { $('chatPlusLog').textContent = 'Картинка готова.'; return remoteUrl }
+   throw Error(d.error?.message || 'Ошибка API');
+  } catch (e) {
+   $('chatPlusLog').textContent = 'Ошибка генерации: ' + e.message;
+   throw e;
+  }
+ } else {
+  throw Error('Введите API-ключ и URL для картинок, чтобы включить генерацию.');
+ }
 }
 
 async function generatePlusVideo(prompt) {
  if (!isPlusActive()) { $('inlinePlusBox').classList.add('on'); throw Error(PLUS_NEEDED) }
  $('chatPlusLog').textContent = 'Генерирую видео...';
- if (typeof MediaRecorder !== 'undefined' && $('mediaCv').captureStream) {
-  const c = $('mediaCv'); c.width = 480; c.height = 270;
-  const ctx = c.getContext('2d');
-  const stream = c.captureStream(20);
-  const mime = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-  const rec = new MediaRecorder(stream, mime ? {mimeType: mime} : {});
-  const chunks = [];
-  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data) };
-  const done = new Promise(res => { rec.onstop = res });
-  rec.start();
-  for (let f = 0; f < 45; f++) { renderVisualArt(ctx, 480, 270, prompt, f); await new Promise(r => setTimeout(r, 45)) }
-  rec.stop();
-  await done;
-  $('chatPlusLog').textContent = 'Видео готово.';
-  return URL.createObjectURL(new Blob(chunks, {type: mime || 'video/webm'}));
+ saveChatPlusFields();
+
+ if (S.vidApiUrl && S.vidApiKey) {
+  try {
+   const r = await fetch(S.vidApiUrl, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', ...(S.vidApiKey ? {Authorization: 'Bearer ' + S.vidApiKey} : {})},
+    body: JSON.stringify({prompt: prompt})
+   });
+   const d = await r.json().catch(() => ({}));
+   const remoteUrl = d.video_url || d.url || d.data?.[0]?.url;
+   if (r.ok && remoteUrl) { $('chatPlusLog').textContent = 'Видео готово.'; return remoteUrl }
+   throw Error(d.error?.message || 'Ошибка API');
+  } catch (e) {
+   $('chatPlusLog').textContent = 'Ошибка генерации: ' + e.message;
+   throw e;
+  }
+ } else {
+  throw Error('Введите API-ключ и URL для видео, чтобы включить генерацию.');
  }
- return await generatePlusImage(prompt);
 }
 
 function appendMediaToChat(title, mediaObj) {
@@ -555,7 +611,7 @@ function appendMediaToChat(title, mediaObj) {
 const togglePlusBox = () => { syncPlusUI(); $('inlinePlusBox').classList.toggle('on'); $('chat').scrollTop = 0 };
 on('bplus', 'onclick', togglePlusBox);
 on('chatClosePlus', 'onclick', () => $('inlinePlusBox').classList.remove('on'));
-on('chatSavePlus', 'onclick', () => { syncPlusUI(); $('chatPlusLog').textContent = 'Настройки сохранены.' });
+on('chatSavePlus', 'onclick', () => { saveChatPlusFields(); syncPlusUI(); $('chatPlusLog').textContent = 'Настройки API сохранены.' });
 on('chatResetPlus', 'onclick', resetPlusSub);
 on('chatActivateBtn', 'onclick', activateOneMonthSub);
 on('chatGenImg', 'onclick', async () => {
@@ -841,12 +897,16 @@ async function cmd(raw, extraMedia = {}) {
  if (has('включи фонарик', 'включить фонарик', 'фонарик включи')) return await setTorch(true);
  if (has('выключи фонарик', 'выключить фонарик', 'фонарик выключи')) return await setTorch(false);
 
+ if (has('включи режим самолет', 'включить режим самолет', 'режим полета', 'авиарежим')) return openAndroidSettings('android.settings.AIRPLANE_MODE_SETTINGS');
+ if (has('включи интернет', 'включи мобильную сеть', 'включи сеть')) return openAndroidSettings('android.settings.NETWORK_OPERATOR_SETTINGS');
+ if (has('включи точку доступа', 'включи хотспот', 'раздай интернет')) return openAndroidSettings('android.settings.TETHER_SETTINGS');
+ if (has('включи вай фай', 'включи wi-fi', 'настройки вай фай')) return openAndroidSettings('android.settings.WIFI_SETTINGS');
+ if (has('включи блютуз', 'включи bluetooth')) return openAndroidSettings('android.settings.BLUETOOTH_SETTINGS');
+
  if (has('вибрация', 'вибрируй', 'повибрируй')) {
   if (navigator.vibrate) { navigator.vibrate([120, 60, 120]); return 'Вибрация активирована, сэр.' }
   return 'Вибрация не поддерживается.';
  }
- if (has('включи режим самолет', 'включить режим самолет', 'режим полета', 'авиарежим')) return 'Откройте верхнюю шторку Android и нажмите «Авиарежим».';
- if (has('выключи режим самолет', 'выключить режим самолет', 'выключи авиарежим')) return 'Откройте верхнюю шторку Android и выключите «Авиарежим».';
  if (has('открой камеру', 'включи камеру', 'камера')) {
   if (navigator.mediaDevices?.getUserMedia) {
    try {
