@@ -15,12 +15,12 @@ from telegram.ext import (
     filters,
 )
 
-# 🛡️ БЕЗОПАСНОСТЬ: Токен берется из переменных окружения Render или локального терминала
+# 🛡️ БЕЗОПАСНОСТЬ: Токен берется из переменных окружения
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
 if not BOT_TOKEN:
-    raise ValueError("❌ ОШИБКА: Переменная окружения BOT_TOKEN не найдена! Установите её в Render или локально.")
+    raise ValueError("❌ ОШИБКА: Переменная окружения BOT_TOKEN не найдена!")
 
-# ✅ ИСПРАВЛЕНО: Твой реальный Telegram ID
+# ✅ Твой реальный Telegram ID
 ADMIN_ID = 6141071010 
 
 PAY_PHONE = "+992931580081"
@@ -35,7 +35,6 @@ def load_db() -> dict:
         if "keys" not in data:
             data["keys"] = {}
         return data
-    # Создаем тестовый ключ только если файла нет
     data = {
         "keys": {
             "JPLUS-TESTKEY": {
@@ -79,7 +78,6 @@ async def handle_receipt(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     user = msg.from_user
     caption = msg.caption or msg.text or "(без комментария)"
     
-    # Проверка на наличие ADMIN_ID
     if ADMIN_ID == 0:
         await msg.reply_text("Ошибка конфигурации: Администратор не назначен.")
         return
@@ -130,7 +128,6 @@ async def on_decision(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     query = update.callback_query
     await query.answer()
     
-    # Проверка безопасности: только админ может нажимать кнопки
     if query.from_user.id != ADMIN_ID:
         await query.answer("⛔ Доступ запрещен", show_alert=True)
         return
@@ -217,6 +214,9 @@ async def run_all() -> None:
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.ALL | (filters.TEXT & ~filters.COMMAND), handle_receipt))
     app.add_handler(CallbackQueryHandler(on_decision))
+
+    # ⚠️ ВАЖНО: Удаляем старые вебхуки, чтобы избежать ошибки Conflict
+    await app.bot.delete_webhook(drop_pending_updates=True)
 
     web_app = web.Application()
     web_app.router.add_route("*", "/verify", verify_http)
