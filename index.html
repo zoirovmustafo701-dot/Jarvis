@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#02070d">
     <meta name="mobile-web-app-capable" content="yes">
     
-    <!-- Подключение манифеста для PWA -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon-192.png">
     
@@ -14,21 +13,18 @@
     
     <style>
         /* ==========================================================================
-           1. ПЕРЕМЕННЫЕ ЦВЕТОВОЙ СХЕМЫ (ТЕМА)
+           1. БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС
            ========================================================================== */
         :root {
-            --c: #00d9ff;       /* Основной неоновый синий */
+            --c: #00d9ff;       /* Главный неоновый синий */
             --bg: #02070d;      /* Темный фон */
             --p: #050c14;       /* Фон панелей */
-            --g: #00e77b;       /* Зеленый (успех/LIVE) */
-            --r: #ff4d6d;       /* Красный (ошибки/опасность) */
-            --plus: #a855f7;    /* Фиолетовый (PLUS-режим) */
-            --plus2: #00f5a0;   /* Салатовый (акценты PLUS) */
+            --g: #00e77b;       /* Зеленый */
+            --r: #ff4d6d;       /* Красный */
+            --plus: #a855f7;    /* Фиолетовый PLUS */
+            --plus2: #00f5a0;   /* Салатовый PLUS */
         }
 
-        /* ==========================================================================
-           2. БАЗОВЫЕ СТИЛИ И СБРОС
-           ========================================================================== */
         * {
             margin: 0;
             padding: 0;
@@ -55,39 +51,45 @@
         }
 
         /* ==========================================================================
-           3. СТИЛИ ДЛЯ PLUS-РЕЖИМА (ФИОЛЕТОВАЯ ТЕМА)
+           2. PLUS-РЕЖИМ (ФИОЛЕТОВАЯ ТЕМА)
            ========================================================================== */
         body.plus-mode {
             background: radial-gradient(circle at 50% 0, #220b38, #070510 68%);
             color: var(--plus2);
         }
-        body.plus-mode header,
-        body.plus-mode #hud,
-        body.plus-mode #bar,
-        body.plus-mode #dtBar,
+
+        body.plus-mode header, 
+        body.plus-mode #hud, 
+        body.plus-mode #bar, 
+        body.plus-mode #dtBar, 
         body.plus-mode #quickChips {
             border-color: #7e22ce;
             background: #10071c;
         }
+
         body.plus-mode .ib {
             background: #1b0b2e;
             border-color: var(--plus);
             color: var(--plus2);
         }
+
         body.plus-mode #in {
             background: #160826;
             border-color: var(--plus);
             color: #f5eaff;
         }
+
         body.plus-mode #go {
             background: var(--plus);
             color: #ffffff;
         }
+
         body.plus-mode .mw.j .m {
             background: #120720;
             border-left-color: var(--plus);
             color: #f2e6ff;
         }
+
         body.plus-mode .mw.u .m {
             background: #1c0c30;
             border-color: #9333ea;
@@ -95,7 +97,7 @@
         }
 
         /* ==========================================================================
-           4. ШАПКА (HEADER)
+           3. ШАПКА
            ========================================================================== */
         header {
             display: flex;
@@ -113,10 +115,8 @@
             font-size: 16px;
             flex: 1;
             text-align: center;
-            text-transform: uppercase;
         }
 
-        /* Кнопки интерфейса */
         button, input, select, textarea {
             font-size: 14px;
             color: var(--c);
@@ -135,11 +135,12 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s;
         }
+
         .ib:active {
             background: #073144;
         }
+
         .ib.live {
             border-color: var(--g);
             color: var(--g);
@@ -147,6 +148,7 @@
             font-size: 11px;
             letter-spacing: 1px;
         }
+
         .ib.plus {
             border-color: var(--plus);
             color: var(--plus2);
@@ -156,7 +158,7 @@
         }
 
         /* ==========================================================================
-           5. HUD (СИСТЕМНЫЙ МОНИТОР)
+           4. HUD (СИСТЕМНЫЙ МОНИТОР)
            ========================================================================== */
         #hud {
             display: flex;
@@ -180,11 +182,13 @@
             line-height: 1.45;
             font-weight: 700;
         }
+
         #st small {
             color: #6fa3b3;
             font-weight: 400;
             display: block;
         }
+
         #st .v {
             font-size: 14px;
         }
@@ -194,6 +198,7 @@
             background: #27313a;
             margin: 2px 0 5px;
         }
+
         .bar i {
             display: block;
             height: 100%;
@@ -201,12 +206,13 @@
             width: 0;
             transition: width 0.6s;
         }
+
         #stat {
             color: var(--g);
         }
 
         /* ==========================================================================
-           6. ПАНЕЛЬ ДЕМОНСТРАЦИИ ЭКРАНА
+           5. ДЕМОНСТРАЦИЯ ЭКРАНА
            ========================================================================== */
         #scrBar {
             display: none;
@@ -219,12 +225,13 @@
             color: var(--g);
             flex: none;
         }
+
         #scrBar.on {
             display: flex;
         }
 
         /* ==========================================================================
-           7. ПАНЕЛЬ ДАТЫ И ВРЕМЕНИ
+           6. ДАТА/ВРЕМЯ
            ========================================================================== */
         #dtBar {
             display: flex;
@@ -237,7 +244,7 @@
         }
 
         /* ==========================================================================
-           8. БЛОК ПРИКРЕПЛЕННОГО ИЗОБРАЖЕНИЯ
+           7. БЛОК ПРИКРЕПЛЕННОГО ИЗОБРАЖЕНИЯ
            ========================================================================== */
         #imgDraft {
             display: none;
@@ -248,9 +255,11 @@
             border-top: 1px solid #12627a;
             flex: none;
         }
+
         #imgDraft.on {
             display: flex;
         }
+
         #imgDraft img {
             width: 46px;
             height: 46px;
@@ -258,6 +267,7 @@
             border-radius: 4px;
             border: 1px solid var(--c);
         }
+
         #imgDraft span {
             flex: 1;
             font-size: 12px;
@@ -266,6 +276,7 @@
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+
         #imgDraft button {
             background: #290812;
             border: 1px solid var(--r);
@@ -277,7 +288,7 @@
         }
 
         /* ==========================================================================
-           9. ОКНО ЧАТА
+           8. ЧАТ
            ========================================================================== */
         #chat {
             flex: 1 1 auto;
@@ -297,10 +308,12 @@
             max-width: 88%;
             gap: 4px;
         }
+
         .mw.u {
             align-self: flex-end;
             align-items: flex-end;
         }
+
         .mw.j {
             align-self: flex-start;
             align-items: flex-start;
@@ -315,11 +328,13 @@
             border-radius: 6px;
             width: 100%;
         }
+
         .mw.u .m {
             background: #07121d;
             border: 1px solid #24748b;
             color: #fff;
         }
+
         .mw.j .m {
             background: #030a10;
             border-left: 3px solid var(--c);
@@ -335,6 +350,7 @@
             margin-top: 6px;
             display: block;
         }
+
         .mvid {
             max-width: 240px;
             border-radius: 6px;
@@ -344,13 +360,13 @@
             background: #000;
         }
 
-        /* Кнопки действий под сообщениями */
         .acts {
             display: flex;
             gap: 6px;
             opacity: 0.85;
             flex-wrap: wrap;
         }
+
         .acts button {
             background: #061521;
             border: 1px solid #155c70;
@@ -362,7 +378,7 @@
         }
 
         /* ==========================================================================
-           10. БЛОК PLUS-ПОДПИСКИ В ЧАТЕ
+           9. PLUS БЛОК
            ========================================================================== */
         #inlinePlusBox {
             display: none;
@@ -376,16 +392,19 @@
             background: #150826;
             color: #f5eaff;
         }
+
         #inlinePlusBox.on {
             display: flex;
         }
+
         #inlinePlusBox label {
             font-size: 11px;
             color: #d8b4fe;
             display: block;
             margin-bottom: 3px;
         }
-        #inlinePlusBox input,
+
+        #inlinePlusBox input, 
         #inlinePlusBox textarea {
             width: 100%;
             padding: 8px 10px;
@@ -401,6 +420,7 @@
             gap: 6px;
             flex-wrap: wrap;
         }
+
         .p-btn {
             padding: 8px 10px;
             border-radius: 6px;
@@ -412,18 +432,15 @@
             cursor: pointer;
             flex: 1;
         }
+
         .p-btn.sec {
             background: #230d3d;
             color: var(--plus2);
             border: 1px solid #7e22ce;
         }
-        .p-btn:disabled {
-            opacity: 0.55;
-            cursor: wait;
-        }
 
         /* ==========================================================================
-           11. ПАНЕЛЬ БЫСТРЫХ КОМАНД (CHIPS)
+           10. БЫСТРЫЕ КОМАНДЫ
            ========================================================================== */
         #quickChips {
             display: flex;
@@ -436,6 +453,7 @@
             scrollbar-width: none;
             -ms-overflow-style: none;
         }
+
         #quickChips::-webkit-scrollbar {
             display: none;
         }
@@ -450,15 +468,15 @@
             cursor: pointer;
             white-space: nowrap;
             font-weight: 600;
-            transition: all 0.2s;
         }
+
         .chip:active {
             background: var(--c);
             color: #000;
         }
 
         /* ==========================================================================
-           12. НИЖНЯЯ ПАНЕЛЬ ВВОДА (BAR)
+           11. ПАНЕЛЬ ВВОДА
            ========================================================================== */
         #bar {
             display: flex;
@@ -468,6 +486,7 @@
             border-top: 1px solid #00748c;
             flex: none;
         }
+
         #in {
             flex: 1;
             min-width: 0;
@@ -477,6 +496,7 @@
             color: #fff;
             border-radius: 6px;
         }
+
         #go {
             padding: 0 13px;
             background: var(--c);
@@ -488,7 +508,7 @@
         }
 
         /* ==========================================================================
-           13. ОВЕРЛЕИ (НАСТРОЙКИ, ИСТОРИЯ, LIVE)
+           12. ОВЕРЛЕИ (НАСТРОЙКИ, ИСТОРИЯ, LIVE)
            ========================================================================== */
         .ov {
             position: fixed;
@@ -502,20 +522,24 @@
             z-index: 9;
             user-select: text;
         }
+
         .ov.on {
             display: flex;
         }
+
         .ov h3 {
             letter-spacing: 3px;
         }
+
         .ov label {
             font-size: 12px;
             color: #7fb4c4;
             display: block;
             margin-bottom: 4px;
         }
-        .ov input,
-        .ov select,
+
+        .ov input, 
+        .ov select, 
         .ov textarea {
             width: 100%;
             padding: 12px;
@@ -524,6 +548,7 @@
             color: #fff;
             border-radius: 6px;
         }
+
         .btn {
             padding: 13px;
             background: var(--c);
@@ -533,13 +558,39 @@
             font-weight: 700;
             cursor: pointer;
         }
+
         .btn.o {
             background: none;
             color: var(--c);
             border: 1px solid var(--c);
         }
 
-        /* LIVE-РЕЖИМ */
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #12627a;
+            border-radius: 6px;
+            background: var(--p);
+        }
+
+        .row span {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .row b {
+            color: #ff6b6b;
+            padding: 0 6px;
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           13. LIVE-РЕЖИМ
+           ========================================================================== */
         #liveOv {
             align-items: center;
             justify-content: space-between;
@@ -547,12 +598,14 @@
             z-index: 12;
             background: radial-gradient(circle at 50% 45%, #082c3d, var(--bg) 75%);
         }
+
         #liveTop {
             width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
+
         #livePrev {
             width: 100%;
             max-height: 170px;
@@ -562,17 +615,20 @@
             display: none;
             background: #000;
         }
+
         #liveRx {
             width: 230px;
             height: 230px;
             cursor: pointer;
         }
+
         #liveState {
             font-size: 14px;
             letter-spacing: 3px;
             color: var(--g);
             font-weight: 700;
         }
+
         #liveSub {
             font-size: 14px;
             color: #d8f6ff;
@@ -582,12 +638,14 @@
             padding: 0 10px;
             line-height: 1.4;
         }
+
         #liveBtns {
             display: flex;
             gap: 12px;
             width: 100%;
             justify-content: center;
         }
+
         #liveBtns button {
             flex: 1;
             max-width: 160px;
@@ -598,603 +656,18 @@
             background: #061521;
             cursor: pointer;
         }
+
         #liveBtns button.act {
             background: var(--g);
             color: #000;
             border-color: var(--g);
         }
+
         #liveBtns button.end {
             background: var(--r);
             color: #fff;
             border-color: var(--r);
         }
-
-    </style>
-</head>
-<body>
-
-    <!-- ШАПКА -->
-    <header>
-        <button class="ib" id="bh" title="История">☰</button>
-        <h2 id="hdrTitle">J.A.R.V.I.S.</h2>
-        <button class="ib plus" id="bplus" title="JARVIS PLUS в чате">★ PLUS</button>
-        <button class="ib live" id="blive" title="Голосовой Live-режим">◉ LIVE</button>
-        <button class="ib" id="bs" title="Настройки">⚙</button>
-    </header>
-
-    <!-- HUD -->
-    <div id="hud">
-        <canvas id="rx" width="240" height="240"></canvas>
-        <div id="st">
-            <small id="coreLbl">AI CORE</small><span class="v" id="stat">ONLINE</span>
-            <small>BATTERY</small><span class="v" id="bat">--</span>
-            <div class="bar"><i id="bb"></i></div>
-            <small>CORES / RAM</small><span class="v"><span id="cpu">--</span> / <span id="ram">--</span></span>
-            <small>NETWORK</small><span class="v" id="net">--</span>
-        </div>
-    </div>
-
-    <!-- ДЕМОНСТРАЦИЯ ЭКРАНА -->
-    <div id="scrBar">
-        <span>🖥 Демонстрация экрана активна</span>
-        <button class="ib" id="scrStop" style="height:26px;font-size:11px;border-color:var(--g);color:var(--g)">Стоп</button>
-    </div>
-
-    <!-- ДАТА И ВРЕМЯ -->
-    <div id="dtBar"><span id="clk"></span><span id="dt"></span></div>
-
-    <!-- ЧАТ -->
-    <div id="chat">
-        <!-- БЛОК PLUS -->
-        <div id="inlinePlusBox">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-                <b style="color:var(--plus2)">★ JARVIS PLUS (1 МЕСЯЦ · 30 СОМОНИ / 3$)</b>
-                <span id="plusStatusText" style="font-size:11px;color:#e9d5ff">Не подключен</span>
-            </div>
-            <div style="font-size:12px;color:#e9d5ff;line-height:1.5">
-                1. Переведите <b>30 сомони (3$)</b> на номер: <b id="chatPayInfo">+992931580081 (Душанбе Сити)</b><br>
-                2. Отправьте фото чека боту: <a id="botLink" href="#" target="_blank" rel="noopener" style="color:var(--plus2);text-decoration:none"><b id="botLinkText">@бот</b></a> 👈<br>
-                3. Получите одноразовый ключ <b>JPLUS-XXXXXXXX</b>, вставьте его ниже.<br>
-                Срок подписки: <b id="chatSubExp">Нет</b>
-            </div>
-            
-            <div>
-                <label>ОДНОРАЗОВЫЙ КЛЮЧ</label>
-                <div class="p-row">
-                    <input id="chatPlusCode" placeholder="Вставьте ключ JPLUS-..." autocomplete="off">
-                    <button class="p-btn" id="chatActivateBtn">Активировать</button>
-                </div>
-            </div>
-
-            <!-- ГЕНЕРАЦИЯ МЕДИА (ПОЯВЛЯЕТСЯ В PLUS) -->
-            <div id="plusMediaGen" style="display:none; flex-direction:column; gap:8px;">
-                <div>
-                    <label>ЗАПРОС ДЛЯ КАРТИНКИ ИЛИ ВИДЕО</label>
-                    <textarea id="chatMediaPrompt" rows="2" placeholder="Например: Космический кот в скафандре..."></textarea>
-                </div>
-                <div class="p-row">
-                    <button class="p-btn" id="chatGenImg">🖼 Картинка</button>
-                    <button class="p-btn" id="chatGenVid">🎬 Видео</button>
-                </div>
-            </div>
-
-            <!-- ЗАМОЧЕК (ЕСЛИ ПОДПИСКИ НЕТ) -->
-            <div id="plusMediaLocked" style="font-size:12px; color:#ff9eb0; display:flex; align-items:center; gap:5px; margin-top:5px;">
-                🔒 Генерация картинок и видео доступна только в режиме PLUS.
-            </div>
-
-            <div class="p-row" style="margin-top:10px;">
-                <button class="p-btn sec" id="chatSavePlus">Сохранить</button>
-                <button class="p-btn sec" id="chatResetPlus">Сброс PLUS</button>
-                <button class="p-btn sec" id="chatClosePlus">Скрыть</button>
-            </div>
-            <div id="chatPlusLog" style="font-size:12px;color:var(--plus2)"></div>
-        </div>
-    </div>
-
-    <!-- ПРИКРЕПЛЕННОЕ ИЗОБРАЖЕНИЕ -->
-    <div id="imgDraft">
-        <img id="imgDraftThumb" alt="preview">
-        <span id="imgDraftName">Изображение прикреплено</span>
-        <button id="imgDraftDel" title="Удалить картинку">✕ Удалить</button>
-    </div>
-
-    <!-- БЫСТРЫЕ КОМАНДЫ -->
-    <div id="quickChips">
-        <button class="chip" data-send="время">⏱ Время</button>
-        <button class="chip" data-send="погода">☁ Погода</button>
-        <button class="chip" data-send="включи фонарик">🔦 Свет</button>
-        <button class="chip" data-act="live">◉ LIVE</button>
-        <button class="chip" data-act="plus">★ PLUS</button>
-    </div>
-
-    <!-- ПАНЕЛЬ ВВОДА -->
-    <div id="bar">
-        <button class="ib" id="imgBtn" title="Добавить картинку">🖼</button>
-        <button class="ib" id="scrBtn" title="Экран / Камера">🖥</button>
-        <input id="in" placeholder="Введите команду..." autocomplete="off">
-        <button class="ib" id="mic" title="Голосовой ввод">🎙</button>
-        <button id="go">SEND</button>
-    </div>
-    
-    <input type="file" id="imgFile" accept="image/*" style="display:none">
-
-    <!-- LIVE ОВЕРЛЕЙ -->
-    <div class="ov" id="liveOv">
-        <div id="liveTop">
-            <span style="letter-spacing:3px;font-size:13px">J.A.R.V.I.S. LIVE</span>
-            <span id="liveScrTag" style="font-size:11px;color:var(--g)"></span>
-        </div>
-        <video id="livePrev" autoplay muted playsinline></video>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
-            <canvas id="liveRx" width="320" height="320" title="Нажмите, чтобы прервать или говорить"></canvas>
-            <div id="liveState">СЛУШАЮ ВАС, СЭР...</div>
-        </div>
-        <div id="liveSub">Говорите свободно. Нажмите на реактор, чтобы перебить.</div>
-        <div id="liveBtns">
-            <button id="liveMute">🎙 Микрофон</button>
-            <button id="liveScr">🖥 Экран</button>
-            <button class="end" id="liveEnd">✕ Выйти</button>
-        </div>
-    </div>
-
-    <!-- ИСТОРИЯ -->
-    <div class="ov" id="oh">
-        <h3>ИСТОРИЯ ЧАТОВ</h3>
-        <button class="btn" id="hn">＋ Новый чат</button>
-        <div id="hl" style="display:flex;flex-direction:column;gap:8px"></div>
-        <button class="btn o" id="hc">Удалить все чаты</button>
-        <button class="btn o" id="hx">Закрыть</button>
-    </div>
-
-    <!-- НАСТРОЙКИ -->
-    <div class="ov" id="os">
-        <h3>НАСТРОЙКИ</h3>
-        <div><label>ПРОВАЙДЕР</label><select id="prov"></select></div>
-        <div><label>API-КЛЮЧ</label><input type="password" id="key" placeholder="Вставьте ключ..."></div>
-        <div><label>МОДЕЛЬ (пусто = авто)</label><input id="mdl"></div>
-        <div id="ur" style="display:none"><label>BASE URL</label><input id="url" placeholder="https://example.com/v1"></div>
-        <div><label>РЕКВИЗИТЫ ДЛЯ ОПЛАТЫ</label><input id="payRequisites" placeholder="+992931580081 Душанбе Сити"></div>
-        <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--c)">
-            <input type="checkbox" id="vc" style="width:20px"> Озвучивать ответы
-        </label>
-        <button class="btn" id="ss">Сохранить</button>
-        <button class="btn o" id="sx">Закрыть</button>
-    </div>
-
-    <!-- СКРЫТЫЕ ЭЛЕМЕНТЫ ДЛЯ РАБОТЫ С МЕДИА -->
-    <video id="hiddenVid" autoplay muted playsinline style="display:none"></video>
-    <canvas id="snapCv" style="display:none"></canvas>
-    <canvas id="mediaCv" width="640" height="360" style="display:none"></canvas>
-
-    <!-- ==========================================================================
-         JAVASCRIPT (ЛОГИКА)
-         ========================================================================== -->
-    <script>
-        /* ==========================================================================
-           1. ГЛОБАЛЬНЫЕ НАСТРОЙКИ И КОНСТАНТЫ
-           ========================================================================== */
-        const BOT_USERNAME = 'jarvis5_plus_bot'; 
-        const BOT_VERIFY_URL = 'https://jarvis-2pto.onrender.com/verify';
-        const VERIFY_TIMEOUT_MS = 20000;
-        const DEFAULT_PAY_INFO = '+992931580081 (Душанбе Сити)';
-        
-        // Хелперы для безопасного взаимодействия с DOM
-        const $ = id => document.getElementById(id);
-        const safeText = (id, v) => { try { $(id).textContent = v } catch (e) { console.warn('safeText', id, e) } };
-        const safeVal = (id, v) => { try { $(id).value = v } catch (e) { console.warn('safeVal', id, e) } };
-        const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el[ev] = fn; else console.warn('нет элемента #' + id) };
-        
-        // Логирование ошибок
-        window.addEventListener('error', e => console.error('[JARVIS] runtime', e.message));
-        window.addEventListener('unhandledrejection', e => console.error('[JARVIS] promise', e.reason));
-
-        // Работа с LocalStorage
-        const LS = localStorage;
-        const ld = (k, d) => { try { return JSON.parse(LS[k]) ?? d } catch { return d } };
-        const sv = (k, v) => { try { LS[k] = JSON.stringify(v) } catch (e) { console.warn('LS', e) } };
-
-        // Модели Gemini
-        const GEMINI_MODELS = [
-            'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash',
-            'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-pro',
-            'gemini-3.1-pro-preview', 'gemini-3-pro-preview', 'gemini-2.5-flash-lite'
-        ];
-
-        const P = {
-            gemini: {n: 'Google Gemini', m: GEMINI_MODELS[0]},
-            openai: {n: 'OpenAI', u: 'https://api.openai.com/v1', m: 'gpt-4o-mini'},
-            anthropic: {n: 'Claude', m: 'claude-haiku-4-5-20251001'},
-            deepseek: {n: 'DeepSeek', u: 'https://api.deepseek.com', m: 'deepseek-chat'},
-            custom: {n: 'Свой', u: '', m: ''}
-        };
-
-        /* ==========================================================================
-           2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
-           ========================================================================== */
-        let S = {
-            prov: 'gemini', key: '', model: '', url: '', voice: true,
-            subUntil: 0, plusKey: '', payInfo: DEFAULT_PAY_INFO,
-            ...ld('j_s', {})
-        };
-        let usedKeys = ld('j_used_keys', {});
-        let chats = ld('j_c', []);
-        let mem = ld('j_m', []);
-        let customCmds = ld('j_cmds', {});
-        let cur = chats[0]?.id;
-        let wait = false;
-        let attachedImg = null;
-        let torchTrack = null;
-        let torchStream = null;
-
-        const chat = () => chats.find(c => c.id === cur);
-        const save = () => { 
-            chats = chats.slice(0, 50); 
-            sv('j_c', chats); 
-            sv('j_m', mem); 
-            sv('j_s', S); 
-            sv('j_cmds', customCmds); 
-            sv('j_used_keys', usedKeys); 
-        };
-        const show = (i, v) => $(i).classList.toggle('on', !!v);
-        const isPlusActive = () => Boolean(S.plusKey) && Number(S.subUntil || 0) > Date.now();
-
-        /* ==========================================================================
-           3. ИНТЕРФЕЙС PLUS И ССЫЛКИ
-           ========================================================================== */
-        function syncBotLink() {
-            const a = $('botLink');
-            const cleanUser = BOT_USERNAME.replace('@', '');
-            a.href = 'https://t.me/' + cleanUser;
-            a.target = '_blank';
-            a.rel = 'noopener';
-            safeText('botLinkText', '@' + cleanUser);
-            a.onclick = function(e) {
-                e.preventDefault();
-                window.location.href = 'tg://resolve?domain=' + cleanUser;
-                setTimeout(() => { window.open('https://t.me/' + cleanUser, '_blank'); }, 500);
-            };
-        }
-
-        function syncPlusUI() {
-            const active = isPlusActive();
-            document.body.classList.toggle('plus-mode', active);
-            safeText('hdrTitle', active ? 'J.A.R.V.I.S. PLUS' : 'J.A.R.V.I.S.');
-            safeText('coreLbl', active ? 'PLUS CORE (30D)' : 'AI CORE');
-            safeText('plusStatusText', active ? 'Подключен на 1 месяц' : 'Не подключен');
-            safeText('chatPayInfo', S.payInfo || DEFAULT_PAY_INFO);
-            safeText('chatSubExp', active ? new Date(S.subUntil).toLocaleDateString('ru-RU') : 'Нет');
-            
-            if($('plusMediaGen')) $('plusMediaGen').style.display = active ? 'flex' : 'none';
-            if($('plusMediaLocked')) $('plusMediaLocked').style.display = active ? 'none' : 'flex';
-
-            syncBotLink();
-        }
-
-        /* ==========================================================================
-           4. АКТИВАЦИЯ ПОДПИСКИ
-           ========================================================================== */
-        async function verifyOnce(code) {
-            const ctl = new AbortController();
-            const t = setTimeout(() => ctl.abort(), VERIFY_TIMEOUT_MS);
-            try {
-                const r = await fetch(BOT_VERIFY_URL, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({code}),
-                    signal: ctl.signal
-                });
-                const d = await r.json().catch(() => ({}));
-                return {r, d};
-            } finally { clearTimeout(t) }
-        }
-
-        async function activateOneMonthSub() {
-            const btn = $('chatActivateBtn'), log = $('chatPlusLog');
-            const code = $('chatPlusCode').value.trim().toUpperCase();
-            if (!/^JPLUS-[A-F0-9]{8}$/.test(code)) return alert('Введите корректный ключ JPLUS-XXXXXXXX.');
-            
-            btn.disabled = true;
-            log.textContent = 'Проверяю ключ на сервере...';
-            
-            try {
-                const {r, d} = await verifyOnce(code);
-                if (!r.ok || !d.ok) {
-                    log.textContent = d.error || 'Ключ не принят.';
-                    return alert(d.error);
-                }
-                
-                S.plusKey = code;
-                S.subUntil = d.expires_at ? new Date(d.expires_at).getTime() : Date.now() + 30 * 24 * 60 * 60 * 1000;
-                $('chatPlusCode').value = '';
-                save();
-                syncPlusUI();
-                log.textContent = 'Ключ принят! PLUS активирован.';
-            } catch (e) {
-                log.textContent = 'Ошибка сети. Повторите позже.';
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        /* ==========================================================================
-           5. ГЕНЕРАЦИЯ ИИ-КАРТИНОК (POLLINATIONS API)
-           ========================================================================== */
-        async function generatePlusImage(prompt) {
-            if (!isPlusActive()) throw Error('Нужен PLUS');
-            $('chatPlusLog').textContent = 'Генерирую картинку...';
-            
-            const seed = Math.floor(Math.random() * 1000000);
-            const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&nologo=true&seed=${seed}`;
-            
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.crossOrigin = 'anonymous';
-                img.onload = () => {
-                    $('chatPlusLog').textContent = 'Готово!';
-                    resolve(url);
-                };
-                img.onerror = () => {
-                    $('chatPlusLog').textContent = 'Ошибка ИИ.';
-                    reject(new Error('Ошибка загрузки'));
-                };
-                img.src = url;
-            });
-        }
-
-        /* ==========================================================================
-           6. УПРАВЛЕНИЕ ЖЕЛЕЗОМ (ФОНАРИК, ИНТЕНТЫ)
-           ========================================================================== */
-        async function setTorch(enabled) {
-            try {
-                if (enabled) {
-                    if (!torchStream) {
-                        torchStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}});
-                        torchTrack = torchStream.getVideoTracks()[0];
-                    }
-                    const caps = torchTrack.getCapabilities ? torchTrack.getCapabilities() : {};
-                    if (caps.torch) {
-                        await torchTrack.applyConstraints({advanced: [{torch: true}]});
-                        return 'Фонарик включён, сэр.';
-                    }
-                    return 'Нет доступа к вспышке.';
-                } else {
-                    if (torchTrack?.applyConstraints) {
-                        try { await torchTrack.applyConstraints({advanced: [{torch: false}]}) } catch {}
-                    }
-                    if (torchStream) {
-                        torchStream.getTracks().forEach(t => t.stop());
-                        torchStream = null;
-                        torchTrack = null;
-                    }
-                    return 'Фонарик выключен, сэр.';
-                }
-            } catch (e) {
-                return 'Разрешите доступ к камере.';
-            }
-        }
-
-        function openAndroidSettings(action) {
-            try { window.location.href = `intent:#Intent;action=${action};end`; } catch (e) {}
-            return "Открываю настройки, сэр.";
-        }
-
-        /* ==========================================================================
-           7. ЗАПУСК ПРИЛОЖЕНИЯ
-           ========================================================================== */
-        window.onload = () => {
-            syncPlusUI();
-            render();
-            if (!S.key) openS();
-        };
-        
-        // Привязка кнопок
-        on('chatActivateBtn', 'onclick', activateOneMonthSub);
-        on('chatGenImg', 'onclick', async () => {
-            const p = $('chatMediaPrompt').value.trim() || 'Красивый пейзаж';
-            try {
-                const url = await generatePlusImage(p);
-                if (!chat()) newChat();
-                chat().msgs.push({r: 'assistant', t: 'Картинка: ' + p, img: url});
-                save(); render();
-            } catch (e) { alert(e.message); }
-        });
-
-        // ... остальные привязки кнопок (для сокращения, но код все равно большой) ...
-
-    </script><!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-    <meta name="theme-color" content="#02070d">
-    <meta name="mobile-web-app-capable" content="yes">
-    
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="icon-192.png">
-    
-    <title>JARVIS 5.0 | AI Assistant</title>
-    
-    <style>
-        /* --- ПЕРЕМЕННЫЕ И СБРОС --- */
-        :root {
-            --c: #00d9ff; --bg: #02070d; --p: #050c14;
-            --g: #00e77b; --r: #ff4d6d; --plus: #a855f7; --plus2: #00f5a0;
-        }
-
-        * {
-            margin: 0; padding: 0; box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            font-family: Consolas, monospace;
-        }
-
-        html, body {
-            width: 100%; height: 100dvh; overscroll-behavior: none;
-            overflow: hidden; user-select: none; -webkit-user-select: none;
-        }
-
-        body {
-            background: radial-gradient(circle at 50% 0, #06222f, var(--bg) 65%);
-            color: var(--c); display: flex; flex-direction: column;
-            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-        }
-
-        /* --- PLUS РЕЖИМ --- */
-        body.plus-mode {
-            background: radial-gradient(circle at 50% 0, #220b38, #070510 68%);
-            color: var(--plus2);
-        }
-        body.plus-mode header, body.plus-mode #hud, body.plus-mode #bar, body.plus-mode #dtBar, body.plus-mode #quickChips {
-            border-color: #7e22ce; background: #10071c;
-        }
-        body.plus-mode .ib {
-            background: #1b0b2e; border-color: var(--plus); color: var(--plus2);
-        }
-        body.plus-mode #in {
-            background: #160826; border-color: var(--plus); color: #f5eaff;
-        }
-        body.plus-mode #go {
-            background: var(--plus); color: #ffffff;
-        }
-        body.plus-mode .mw.j .m {
-            background: #120720; border-left-color: var(--plus); color: #f2e6ff;
-        }
-        body.plus-mode .mw.u .m {
-            background: #1c0c30; border-color: #9333ea; color: #ffffff;
-        }
-
-        /* --- ШАПКА --- */
-        header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 8px 10px; border-bottom: 1px solid #00748c;
-            background: var(--p); gap: 6px; flex: none;
-        }
-        header h2 {
-            letter-spacing: 3px; font-size: 16px; flex: 1; text-align: center;
-        }
-        button, input, select, textarea {
-            font-size: 14px; color: var(--c); outline: none;
-        }
-        .ib {
-            background: #061521; border: 1px solid var(--c); min-width: 38px;
-            height: 36px; padding: 0 7px; border-radius: 6px; font-size: 15px;
-            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-        }
-        .ib:active { background: #073144; }
-        .ib.live { border-color: var(--g); color: var(--g); font-weight: 700; font-size: 11px; }
-        .ib.plus { border-color: var(--plus); color: var(--plus2); font-weight: 700; font-size: 11px; }
-
-        /* --- HUD --- */
-        #hud {
-            display: flex; align-items: center; gap: 12px; padding: 8px 14px;
-            background: var(--p); border-bottom: 1px solid #12627a; flex: none;
-        }
-        #rx { width: 104px; height: 104px; flex: none; }
-        #st { flex: 1; font-size: 12px; line-height: 1.45; font-weight: 700; }
-        #st small { color: #6fa3b3; font-weight: 400; display: block; }
-        #st .v { font-size: 14px; }
-        .bar { height: 5px; background: #27313a; margin: 2px 0 5px; }
-        .bar i { display: block; height: 100%; background: var(--c); width: 0; transition: width 0.6s; }
-        #stat { color: var(--g); }
-
-        /* --- ДЕМОНСТРАЦИЯ ЭКРАНА --- */
-        #scrBar {
-            display: none; align-items: center; justify-content: space-between;
-            padding: 6px 12px; background: #06231a; border-bottom: 1px solid var(--g);
-            font-size: 12px; color: var(--g); flex: none;
-        }
-        #scrBar.on { display: flex; }
-
-        /* --- ДАТА/ВРЕМЯ --- */
-        #dtBar {
-            display: flex; justify-content: space-between; padding: 4px 14px;
-            font-size: 12px; background: var(--p); border-bottom: 1px solid #00748c; flex: none;
-        }
-
-        /* --- ЧАТ --- */
-        #chat {
-            flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px;
-            display: flex; flex-direction: column; gap: 10px;
-            user-select: text; -webkit-user-select: text;
-        }
-        .mw { display: flex; flex-direction: column; max-width: 88%; gap: 4px; }
-        .mw.u { align-self: flex-end; align-items: flex-end; }
-        .mw.j { align-self: flex-start; align-items: flex-start; }
-        .m {
-            padding: 10px 12px; font-size: 14px; line-height: 1.5;
-            white-space: pre-wrap; word-wrap: break-word; border-radius: 6px; width: 100%;
-        }
-        .mw.u .m { background: #07121d; border: 1px solid #24748b; color: #fff; }
-        .mw.j .m { background: #030a10; border-left: 3px solid var(--c); color: #d8f6ff; }
-        .mimg { max-width: 220px; max-height: 220px; object-fit: contain; border-radius: 6px; border: 1px solid var(--plus2); margin-top: 6px; display: block; }
-        .mvid { max-width: 240px; border-radius: 6px; border: 1px solid var(--plus2); margin-top: 6px; display: block; background: #000; }
-        .acts { display: flex; gap: 6px; opacity: 0.85; flex-wrap: wrap; }
-        .acts button { background: #061521; border: 1px solid #155c70; color: #8ad8eb; font-size: 11px; padding: 2px 7px; border-radius: 4px; cursor: pointer; }
-
-        /* --- PLUS БЛОК В ЧАТЕ --- */
-        #inlinePlusBox {
-            display: none; flex-direction: column; gap: 8px; width: 100%; max-width: 560px;
-            padding: 12px; border-radius: 8px; border: 1px solid var(--plus);
-            background: #150826; color: #f5eaff;
-        }
-        #inlinePlusBox.on { display: flex; }
-        #inlinePlusBox label { font-size: 11px; color: #d8b4fe; display: block; margin-bottom: 3px; }
-        #inlinePlusBox input, #inlinePlusBox textarea {
-            width: 100%; padding: 8px 10px; border-radius: 6px;
-            border: 1px solid #7e22ce; background: #0c0417; color: #fff; font-size: 13px;
-        }
-        .p-row { display: flex; gap: 6px; flex-wrap: wrap; }
-        .p-btn { padding: 8px 10px; border-radius: 6px; border: 0; background: var(--plus); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; flex: 1; }
-        .p-btn.sec { background: #230d3d; color: var(--plus2); border: 1px solid #7e22ce; }
-        .p-btn:disabled { opacity: 0.55; cursor: wait; }
-
-        /* --- БЫСТРЫЕ КОМАНДЫ --- */
-        #quickChips {
-            display: flex; gap: 8px; padding: 8px 10px; background: var(--p);
-            border-top: 1px solid #00748c; flex: none; overflow-x: auto;
-            scrollbar-width: none; -ms-overflow-style: none;
-        }
-        #quickChips::-webkit-scrollbar { display: none; }
-        .chip {
-            background: #061521; border: 1px solid #12627a; color: #8ad8eb;
-            font-size: 12px; padding: 6px 12px; border-radius: 20px;
-            cursor: pointer; white-space: nowrap; font-weight: 600;
-        }
-        .chip:active { background: var(--c); color: #000; }
-
-        /* --- ПАНЕЛЬ ВВОДА --- */
-        #bar { display: flex; gap: 6px; padding: 10px; background: var(--p); border-top: 1px solid #00748c; flex: none; }
-        #in { flex: 1; min-width: 0; padding: 10px; background: #07121d; border: 1px solid var(--c); color: #fff; border-radius: 6px; }
-        #go { padding: 0 13px; background: var(--c); color: #000; border: 0; border-radius: 6px; font-weight: 700; cursor: pointer; }
-
-        /* --- ОВЕРЛЕИ --- */
-        .ov {
-            position: fixed; inset: 0; background: rgba(2, 7, 13, 0.98);
-            display: none; flex-direction: column; gap: 12px;
-            padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-            overflow-y: auto; z-index: 9;
-        }
-        .ov.on { display: flex; }
-        .ov h3 { letter-spacing: 3px; }
-        .ov label { font-size: 12px; color: #7fb4c4; display: block; margin-bottom: 4px; }
-        .ov input, .ov select, .ov textarea { width: 100%; padding: 12px; background: var(--p); border: 1px solid var(--c); color: #fff; border-radius: 6px; }
-        .btn { padding: 13px; background: var(--c); color: #000; border: 0; border-radius: 6px; font-weight: 700; cursor: pointer; }
-        .btn.o { background: none; color: var(--c); border: 1px solid var(--c); }
-        .row { display: flex; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid #12627a; border-radius: 6px; background: var(--p); }
-        .row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .row b { color: #ff6b6b; padding: 0 6px; cursor: pointer; }
-
-        /* --- LIVE РЕЖИМ --- */
-        #liveOv { align-items: center; justify-content: space-between; text-align: center; z-index: 12; background: radial-gradient(circle at 50% 45%, #082c3d, var(--bg) 75%); }
-        #liveTop { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-        #livePrev { width: 100%; max-height: 170px; object-fit: contain; border: 1px solid var(--g); border-radius: 8px; display: none; background: #000; }
-        #liveRx { width: 230px; height: 230px; cursor: pointer; }
-        #liveState { font-size: 14px; letter-spacing: 3px; color: var(--g); font-weight: 700; }
-        #liveSub { font-size: 14px; color: #d8f6ff; min-height: 44px; max-height: 110px; overflow-y: auto; padding: 0 10px; line-height: 1.4; }
-        #liveBtns { display: flex; gap: 12px; width: 100%; justify-content: center; }
-        #liveBtns button { flex: 1; max-width: 160px; padding: 14px 10px; border-radius: 10px; font-weight: 700; border: 1px solid var(--c); background: #061521; cursor: pointer; }
-        #liveBtns button.act { background: var(--g); color: #000; border-color: var(--g); }
-        #liveBtns button.end { background: var(--r); color: #fff; border-color: var(--r); }
     </style>
 </head>
 <body>
@@ -1246,7 +719,6 @@
                 </div>
             </div>
 
-            <!-- ГЕНЕРАЦИЯ -->
             <div id="plusMediaGen" style="display:none; flex-direction:column; gap:8px;">
                 <div>
                     <label>ЗАПРОС ДЛЯ ИИ</label>
@@ -1293,6 +765,7 @@
     
     <input type="file" id="imgFile" accept="image/*" style="display:none">
 
+    <!-- ОВЕРЛЕЙ LIVE -->
     <div class="ov" id="liveOv">
         <div id="liveTop">
             <span style="letter-spacing:3px;font-size:13px">J.A.R.V.I.S. LIVE</span>
@@ -1311,6 +784,7 @@
         </div>
     </div>
 
+    <!-- ОВЕРЛЕЙ ИСТОРИИ -->
     <div class="ov" id="oh">
         <h3>ИСТОРИЯ ЧАТОВ</h3>
         <button class="btn" id="hn">＋ Новый чат</button>
@@ -1319,11 +793,11 @@
         <button class="btn o" id="hx">Закрыть</button>
     </div>
 
+    <!-- ОВЕРЛЕЙ НАСТРОЕК -->
     <div class="ov" id="os">
         <h3>НАСТРОЙКИ</h3>
         <div><label>ПРОВАЙДЕР</label><select id="prov"></select></div>
         <div><label>API-КЛЮЧ</label><input type="password" id="key" placeholder="Вставьте ключ..."></div>
-        <div><label>МОДЕЛЬ</label><input id="mdl"></div>
         <label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--c)">
             <input type="checkbox" id="vc" style="width:20px"> Озвучивать ответы
         </label>
@@ -1336,6 +810,9 @@
     <canvas id="mediaCv" width="640" height="360" style="display:none"></canvas>
 
     <script>
+        /* ==========================================================================
+           1. ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ И ХЕЛПЕРЫ
+           ========================================================================== */
         const BOT_USERNAME = 'jarvis5_plus_bot'; 
         const BOT_VERIFY_URL = 'https://jarvis-2pto.onrender.com/verify';
         const DEFAULT_PAY_INFO = '+992931580081 (Душанбе Сити)';
@@ -1349,29 +826,43 @@
         const ld = (k, d) => { try { return JSON.parse(LS[k]) ?? d } catch { return d } };
         const sv = (k, v) => { try { LS[k] = JSON.stringify(v) } catch (e) {} };
 
-        const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
+        // Автоматический каскад моделей (без выбора в интерфейсе)
+        const GEMINI_MODELS = [
+            'gemini-3.8-flash', 
+            'gemini-3.7-flash', 
+            'gemini-2.5-flash', 
+            'gemini-flash-latest'
+        ];
+        
         const P = {
-            gemini: {n: 'Google Gemini', m: GEMINI_MODELS[0]},
-            openai: {n: 'OpenAI', u: 'https://api.openai.com/v1', m: 'gpt-4o-mini'},
-            deepseek: {n: 'DeepSeek', u: 'https://api.deepseek.com', m: 'deepseek-chat'}
+            gemini: {n: 'Google Gemini (каскад)'},
+            openai: {n: 'OpenAI', u: 'https://api.openai.com/v1'},
+            deepseek: {n: 'DeepSeek', u: 'https://api.deepseek.com'}
         };
 
-        let S = { prov: 'gemini', key: '', model: '', voice: true, subUntil: 0, plusKey: '', payInfo: DEFAULT_PAY_INFO, ...ld('j_s', {}) };
+        let S = { prov: 'gemini', key: '', voice: true, subUntil: 0, plusKey: '', payInfo: DEFAULT_PAY_INFO, ...ld('j_s', {}) };
         let usedKeys = ld('j_used_keys', {});
         let chats = ld('j_c', []);
         let mem = ld('j_m', []);
         let cur = chats[0]?.id;
         let wait = false, attachedImg = null, torchTrack = null, torchStream = null;
+        let scrStream = null;
+        let liveOn = false, liveMuted = false, liveRec = null;
 
         const chat = () => chats.find(c => c.id === cur);
         const save = () => { chats = chats.slice(0, 50); sv('j_c', chats); sv('j_m', mem); sv('j_s', S); };
         const show = (i, v) => $(i).classList.toggle('on', !!v);
         const isPlusActive = () => Boolean(S.plusKey) && Number(S.subUntil || 0) > Date.now();
 
+        /* ==========================================================================
+           2. ИНТЕРФЕЙС PLUS И ССЫЛКИ
+           ========================================================================== */
         function syncBotLink() {
             const a = $('botLink');
             const cleanUser = BOT_USERNAME.replace('@', '');
             a.href = 'https://t.me/' + cleanUser;
+            a.target = '_blank';
+            a.rel = 'noopener';
             safeText('botLinkText', '@' + cleanUser);
             a.onclick = function(e) {
                 e.preventDefault();
@@ -1392,7 +883,9 @@
             syncBotLink();
         }
 
-        // --- АКТИВАЦИЯ ПОДПИСКИ ---
+        /* ==========================================================================
+           3. АКТИВАЦИЯ ПОДПИСКИ
+           ========================================================================== */
         on('chatActivateBtn', 'onclick', async () => {
             const btn = $('chatActivateBtn'), log = $('chatPlusLog');
             const code = $('chatPlusCode').value.trim().toUpperCase();
@@ -1417,28 +910,28 @@
             } finally { btn.disabled = false; }
         });
 
-        // --- ГЕНЕРАЦИЯ КАРТИНКИ (POLLINATIONS) ---
+        /* ==========================================================================
+           4. ГЕНЕРАЦИЯ ИИ (КАРТИНКИ И ВИДЕО)
+           ========================================================================== */
         on('chatGenImg', 'onclick', async () => {
             if (!isPlusActive()) return alert('Нужен PLUS');
             const p = $('chatMediaPrompt').value.trim() || 'Красивый пейзаж';
-            $('chatPlusLog').textContent = 'Генерирую картинку...';
+            $('chatPlusLog').textContent = 'Генерирую...';
             
             const seed = Math.floor(Math.random() * 1000000);
             const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=512&height=512&nologo=true&seed=${seed}`;
             
             const img = new Image();
-            img.crossOrigin = 'anonymous';
             img.onload = () => {
                 $('chatPlusLog').textContent = 'Готово!';
                 if (!chat()) newChat();
                 chat().msgs.push({r: 'assistant', t: 'Картинка: ' + p, img: url});
                 save(); render();
             };
-            img.onerror = () => { $('chatPlusLog').textContent = 'Ошибка ИИ.'; };
+            img.onerror = () => { $('chatPlusLog').textContent = 'Ошибка.'; };
             img.src = url;
         });
 
-        // --- ГЕНЕРАЦИЯ ВИДЕО ---
         on('chatGenVid', 'onclick', async () => {
             if (!isPlusActive()) return alert('Нужен PLUS');
             const p = $('chatMediaPrompt').value.trim() || 'Сцена';
@@ -1468,7 +961,9 @@
             save(); render();
         });
 
-        // --- ОСТАЛЬНОЙ ФУНКЦИОНАЛ (ФОНАРИК, КОМАНДЫ И Т.Д.) ---
+        /* ==========================================================================
+           5. УПРАВЛЕНИЕ ЖЕЛЕЗОМ
+           ========================================================================== */
         async function setTorch(enabled) {
             try {
                 if (enabled) {
@@ -1494,7 +989,128 @@
             return "Открываю настройки.";
         }
 
-        // --- ОТРИСОВКА И ЛОГИКА ---
+        /* ==========================================================================
+           6. ЭКРАН И КАМЕРА
+           ========================================================================== */
+        async function toggleScreen() {
+            if (scrStream) { stopScreen(); return; }
+            try {
+                if (navigator.mediaDevices?.getDisplayMedia) {
+                    scrStream = await navigator.mediaDevices.getDisplayMedia({video: {cursor: 'always'}, audio: false});
+                } else if (navigator.mediaDevices?.getUserMedia) {
+                    scrStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
+                } else return alert('Не поддерживается.');
+                $('hiddenVid').srcObject = scrStream;
+                $('livePrev').srcObject = scrStream;
+                $('livePrev').style.display = 'block';
+                $('scrBar').classList.add('on');
+                $('scrBtn').style.borderColor = 'var(--g)';
+                scrStream.getVideoTracks()[0].onended = stopScreen;
+            } catch (e) { console.warn(e); }
+        }
+
+        function stopScreen() {
+            if (scrStream) { scrStream.getTracks().forEach(t => t.stop()); scrStream = null; }
+            $('hiddenVid').srcObject = null; $('livePrev').srcObject = null; $('livePrev').style.display = 'none';
+            $('scrBar').classList.remove('on'); $('scrBtn').style.borderColor = 'var(--c)';
+        }
+
+        /* ==========================================================================
+           7. LIVE-РЕЖИМ
+           ========================================================================== */
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        function startLive() {
+            if (!SR) return alert('Голосовой ввод не поддерживается.');
+            liveOn = true; liveMuted = false;
+            $('liveMute').classList.add('act');
+            show('liveOv', 1);
+            $('liveSub').textContent = 'Я слушаю, сэр. Говорите...';
+            startLiveListen();
+        }
+
+        function stopLive() {
+            liveOn = false; stopSpeak();
+            if (liveRec) { try { liveRec.abort() } catch {} liveRec = null; }
+            show('liveOv', 0);
+        }
+
+        function startLiveListen() {
+            if (!liveOn || liveMuted) return;
+            stopSpeak();
+            if (liveRec) { try { liveRec.abort() } catch {} }
+            const r = new SR(); liveRec = r;
+            r.lang = 'ru-RU'; r.interimResults = true; r.continuous = false;
+            $('liveState').textContent = 'СЛУШАЮ ВАС...';
+            let finalTxt = '';
+            r.onresult = e => {
+                let interim = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    if (e.results[i].isFinal) finalTxt += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+                }
+                $('liveSub').textContent = finalTxt || interim || 'Слушаю...';
+            };
+            r.onend = async () => {
+                liveRec = null;
+                if (!liveOn || liveMuted) return;
+                if (finalTxt.trim()) await send(finalTxt.trim(), true);
+                else setTimeout(() => { if (liveOn && !liveMuted && !speaking) startLiveListen() }, 250);
+            };
+            r.onerror = e => {
+                liveRec = null;
+                if (!liveOn || liveMuted) return;
+                setTimeout(() => { if (liveOn && !liveMuted && !speaking) startLiveListen() }, 500);
+            };
+            try { r.start() } catch {}
+        }
+
+        /* ==========================================================================
+           8. ОТРИСОВКА РЕАКТОРА
+           ========================================================================== */
+        function drawCore(ctx, size, ang, pul, active) {
+            const mainCol = active ? '#00e77b' : (isPlusActive() ? '#00f5a0' : '#00d9ff');
+            const c = size / 2, R = size * 0.36, D = Math.PI / 180;
+            ctx.clearRect(0, 0, size, size); ctx.save(); ctx.translate(c, c);
+            ctx.strokeStyle = mainCol;
+            [[1.18,.2,1],[1.04,.6,2],[.88,.4,1],[.72,.7,1],[.56,.6,2]].forEach(([s, a, w]) => { 
+                ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * s, 0, 7); ctx.stroke(); 
+            });
+            ctx.globalAlpha = 1; ctx.save(); ctx.rotate(ang * D); ctx.lineWidth = 3;
+            [10, 90, 188, 265].forEach(d => { ctx.beginPath(); ctx.arc(0, 0, R * 1.04, d * D, (d + 48) * D); ctx.stroke(); });
+            ctx.lineWidth = 2; for (let i = 0; i < 32; i++) { ctx.beginPath(); ctx.moveTo(0, -R * .91); ctx.lineTo(0, -R * (i % 4 ? .83 : .77)); ctx.stroke(); ctx.rotate(Math.PI / 16); }
+            ctx.restore(); ctx.strokeStyle = mainCol; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-R * 1.25, 0); ctx.lineTo(R * 1.25, 0); ctx.moveTo(0, -R * 1.25); ctx.lineTo(0, R * 1.25); ctx.stroke();
+            const g = (size * 0.09) + (speaking ? 9 : 5) * Math.sin(pul * D);
+            ctx.fillStyle = active ? 'rgba(0,231,123,.18)' : (isPlusActive() ? 'rgba(168,85,247,.22)' : 'rgba(0,214,255,.16)'); ctx.beginPath(); ctx.arc(0, 0, g * 1.75, 0, 7); ctx.fill();
+            ctx.fillStyle = mainCol; ctx.beginPath(); ctx.arc(0, 0, g, 0, 7); ctx.fill();
+            ctx.fillStyle = '#f5eaff'; ctx.beginPath(); ctx.arc(-g * .18, -g * .18, g * .43, 0, 7); ctx.fill(); ctx.restore();
+        }
+        
+        const ctx1 = $('rx').getContext('2d'), ctx2 = $('liveRx').getContext('2d');
+        let ang = 0, pul = 0, speaking = false;
+        function loop() {
+            drawCore(ctx1, 240, ang, pul, false);
+            if (liveOn) drawCore(ctx2, 320, ang * 1.5, pul * (speaking ? 2 : 1), speaking || !!liveRec);
+            ang = (ang + 1.2) % 360; pul = (pul + 4) % 360;
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        /* ==========================================================================
+           9. ОЗВУЧКА
+           ========================================================================== */
+        function stopSpeak() { try { speechSynthesis.cancel() } catch {} speaking = false; }
+        function speak(t, onDone) {
+            if (!window.speechSynthesis) { onDone && onDone(); return; }
+            stopSpeak();
+            const u = new SpeechSynthesisUtterance(String(t).replace(/[*#_`]/g, ''));
+            u.lang = 'ru-RU'; u.rate = 1.05; speaking = true;
+            u.onend = u.onerror = () => { speaking = false; onDone && onDone(); };
+            speechSynthesis.speak(u);
+        }
+
+        /* ==========================================================================
+           10. ЧАТ И ИИ (АВТО-КАСКАД)
+           ========================================================================== */
         function addMsg(m, idx) {
             const w = document.createElement('div'); w.className = 'mw ' + (m.r === 'user' ? 'u' : 'j');
             const b = document.createElement('div'); b.className = 'm'; b.textContent = m.t;
@@ -1509,7 +1125,7 @@
             const c = chat();
             if (!c || !c.msgs.length) {
                 const w = document.createElement('div'); w.className = 'mw j';
-                const b = document.createElement('div'); b.className = 'm'; b.textContent = 'Сэр, я на связи. Нажмите PLUS или LIVE.';
+                const b = document.createElement('div'); b.className = 'm'; b.textContent = 'Сэр, я на связи.';
                 w.appendChild(b); $('chat').appendChild(w); return;
             }
             c.msgs.forEach((m, i) => addMsg(m, i));
@@ -1517,12 +1133,58 @@
 
         function newChat() { const c = {id: Date.now(), title: 'Чат', msgs: []}; chats.unshift(c); cur = c.id; save(); render() }
 
-        // --- ЗАПУСК ---
-        window.onload = () => {
-            syncPlusUI(); render();
-            if (!S.key) show('os', 1); // Открываем настройки при первом входе
-        };
+        async function ai(text) {
+            if (S.prov === 'gemini') {
+                const hd = {'Content-Type': 'application/json', 'x-goog-api-key': S.key};
+                // АВТО-КАСКАД: перебираем модели, пока одна не ответит
+                for (const modelName of GEMINI_MODELS) {
+                    try {
+                        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`, {
+                            method: 'POST', headers: hd, body: JSON.stringify({contents: [{role: 'user', parts: [{text: text}]}]})
+                        });
+                        const d = await r.json();
+                        if (r.ok && d.candidates?.[0]?.content?.parts?.[0]?.text) return d.candidates[0].content.parts[0].text;
+                    } catch(e) { console.warn('Fallback model', modelName); }
+                }
+                throw Error('Все модели Gemini недоступны. Проверьте интернет.');
+            } else {
+                const base = (S.prov === 'openai' ? P.openai.u : P.deepseek.u).replace(/\/+$/, '');
+                const hd = {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + S.key};
+                const body = { model: S.prov === 'openai' ? 'gpt-4o-mini' : 'deepseek-chat', messages: [{role: 'user', content: text}] };
+                const r = await fetch(base + '/chat/completions', {method: 'POST', headers: hd, body: JSON.stringify(body)});
+                const d = await r.json();
+                if (r.ok) return d.choices?.[0]?.message?.content;
+                throw Error('Ошибка API');
+            }
+        }
 
+        async function send(txt, isLive = false) {
+            txt = txt.trim(); if (!txt) return;
+            if (!chat()) newChat();
+            chat().msgs.push({r: 'user', t: txt}); render();
+            
+            if (txt.includes('фонарик')) { const a = await setTorch(txt.includes('включи')); chat().msgs.push({r: 'assistant', t: a}); save(); render(); return; }
+            
+            const w = addMsg({r: 'assistant', t: 'Анализ данных...'});
+            try {
+                if (!S.key) throw Error('Введите API-ключ в настройках (⚙).');
+                const ans = await ai(txt);
+                w.textContent = ans;
+                chat().msgs.push({r: 'assistant', t: ans});
+                if (isLive) speak(ans, () => { if (liveOn && !liveMuted) startLiveListen() });
+                else if (S.voice) speak(ans);
+            } catch (e) {
+                w.textContent = e.message;
+                chat().msgs.push({r: 'assistant', t: e.message});
+            }
+            save();
+        }
+
+        /* ==========================================================================
+           11. ПРИВЯЗКА СОБЫТИЙ
+           ========================================================================== */
+        on('go', 'onclick', () => { const v = $('in').value; $('in').value = ''; send(v); });
+        on('in', 'onkeydown', e => { if (e.key === 'Enter') $('go').click(); });
         on('bplus', 'onclick', () => { syncPlusUI(); $('inlinePlusBox').classList.toggle('on'); });
         on('chatClosePlus', 'onclick', () => $('inlinePlusBox').classList.remove('on'));
         on('bs', 'onclick', () => show('os', 1));
@@ -1531,42 +1193,32 @@
             S.prov = $('prov').value; S.key = $('key').value.trim();
             save(); show('os', 0); alert('Настройки сохранены!');
         });
+        
+        on('blive', 'onclick', startLive);
+        on('liveEnd', 'onclick', stopLive);
+        on('liveMute', 'onclick', () => {
+            liveMuted = !liveMuted;
+            $('liveMute').classList.toggle('act', !liveMuted);
+            if (liveMuted) { if (liveRec) try { liveRec.abort() } catch {} $('liveState').textContent = 'МИКРОФОН ВЫКЛЮЧЕН'; }
+            else startLiveListen();
+        });
+        on('scrBtn', 'onclick', toggleScreen);
+        on('liveScr', 'onclick', toggleScreen);
+        on('scrStop', 'onclick', stopScreen);
 
-        // Быстрые кнопки
         document.querySelectorAll('.chip').forEach(b => {
             b.onclick = () => {
                 if (b.dataset.send) send(b.dataset.send);
                 else if (b.dataset.act === 'plus') $('bplus').click();
+                else if (b.dataset.act === 'live') startLive();
             };
         });
 
-        // Отправка сообщений
-        async function send(txt) {
-            txt = txt.trim(); if (!txt) return;
-            if (!chat()) newChat();
-            chat().msgs.push({r: 'user', t: txt});
-            render();
-            
-            // Локальные команды
-            if (txt.includes('включи фонарик')) { const a = await setTorch(true); chat().msgs.push({r: 'assistant', t: a}); save(); render(); return; }
-            if (txt.includes('выключи фонарик')) { const a = await setTorch(false); chat().msgs.push({r: 'assistant', t: a}); save(); render(); return; }
-            if (txt.includes('авиарежим')) { const a = openAndroidSettings('android.settings.AIRPLANE_MODE_SETTINGS'); chat().msgs.push({r: 'assistant', t: a}); save(); render(); return; }
-            if (txt.includes('интернет')) { const a = openAndroidSettings('android.settings.NETWORK_OPERATOR_SETTINGS'); chat().msgs.push({r: 'assistant', t: a}); save(); render(); return; }
-            
-            // ИИ
-            chat().msgs.push({r: 'assistant', t: 'Думаю...'}); render();
-            setTimeout(() => {
-                chat().msgs.pop();
-                chat().msgs.push({r: 'assistant', t: 'Это тестовый ответ. Настрой API-ключ для работы нейросети.'});
-                save(); render();
-            }, 1000);
-        }
-
-        on('go', 'onclick', () => { const v = $('in').value; $('in').value = ''; send(v); });
-        on('in', 'onkeydown', e => { if (e.key === 'Enter') $('go').click(); });
-
+        window.onload = () => {
+            $('prov').innerHTML = Object.entries(P).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('');
+            syncPlusUI(); render();
+            if (!S.key) show('os', 1);
+        };
     </script>
-</body>
-</html>
 </body>
 </html>
