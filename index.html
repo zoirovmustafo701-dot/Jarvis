@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#02070d">
     <meta name="mobile-web-app-capable" content="yes">
     
+    <!-- Подключение манифеста для PWA -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon-192.png">
     
@@ -13,16 +14,16 @@
     
     <style>
         /* ==========================================================================
-           1. БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС
+           1. БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС СТИЛЕЙ
            ========================================================================== */
         :root {
             --c: #00d9ff;       /* Главный неоновый синий */
             --bg: #02070d;      /* Темный фон */
             --p: #050c14;       /* Фон панелей */
-            --g: #00e77b;       /* Зеленый */
-            --r: #ff4d6d;       /* Красный */
-            --plus: #a855f7;    /* Фиолетовый PLUS */
-            --plus2: #00f5a0;   /* Салатовый PLUS */
+            --g: #00e77b;       /* Зеленый (успех) */
+            --r: #ff4d6d;       /* Красный (ошибки) */
+            --plus: #a855f7;    /* Фиолетовый (PLUS-режим) */
+            --plus2: #00f5a0;   /* Салатовый (акценты PLUS) */
         }
 
         * {
@@ -97,7 +98,7 @@
         }
 
         /* ==========================================================================
-           3. ШАПКА
+           3. ШАПКА (HEADER)
            ========================================================================== */
         header {
             display: flex;
@@ -115,6 +116,7 @@
             font-size: 16px;
             flex: 1;
             text-align: center;
+            text-transform: uppercase;
         }
 
         button, input, select, textarea {
@@ -378,7 +380,7 @@
         }
 
         /* ==========================================================================
-           9. PLUS БЛОК
+           9. PLUS БЛОК В ЧАТЕ
            ========================================================================== */
         #inlinePlusBox {
             display: none;
@@ -672,6 +674,7 @@
 </head>
 <body>
 
+    <!-- ШАПКА -->
     <header>
         <button class="ib" id="bh" title="История">☰</button>
         <h2 id="hdrTitle">J.A.R.V.I.S.</h2>
@@ -680,6 +683,7 @@
         <button class="ib" id="bs" title="Настройки">⚙</button>
     </header>
 
+    <!-- HUD -->
     <div id="hud">
         <canvas id="rx" width="240" height="240"></canvas>
         <div id="st">
@@ -691,13 +695,16 @@
         </div>
     </div>
 
+    <!-- ПАНЕЛЬ ЭКРАНА -->
     <div id="scrBar">
         <span>🖥 Демонстрация экрана активна</span>
         <button class="ib" id="scrStop" style="height:26px;font-size:11px;border-color:var(--g);color:var(--g)">Стоп</button>
     </div>
 
+    <!-- ДАТА/ВРЕМЯ -->
     <div id="dtBar"><span id="clk"></span><span id="dt"></span></div>
 
+    <!-- ЧАТ -->
     <div id="chat">
         <div id="inlinePlusBox">
             <div style="display:flex;justify-content:space-between;align-items:center">
@@ -741,12 +748,14 @@
         </div>
     </div>
 
+    <!-- ПРИКРЕПЛЕННОЕ ИЗОБРАЖЕНИЕ -->
     <div id="imgDraft">
         <img id="imgDraftThumb" alt="preview">
         <span id="imgDraftName">Изображение прикреплено</span>
         <button id="imgDraftDel">✕ Удалить</button>
     </div>
 
+    <!-- БЫСТРЫЕ КОМАНДЫ -->
     <div id="quickChips">
         <button class="chip" data-send="время">⏱ Время</button>
         <button class="chip" data-send="погода">☁ Погода</button>
@@ -755,11 +764,12 @@
         <button class="chip" data-act="plus">★ PLUS</button>
     </div>
 
+    <!-- ПАНЕЛЬ ВВОДА -->
     <div id="bar">
-        <button class="ib" id="imgBtn">🖼</button>
-        <button class="ib" id="scrBtn">🖥</button>
+        <button class="ib" id="imgBtn" title="Добавить картинку">🖼</button>
+        <button class="ib" id="scrBtn" title="Экран / Камера">🖥</button>
         <input id="in" placeholder="Введите команду..." autocomplete="off">
-        <button class="ib" id="mic">🎙</button>
+        <button class="ib" id="mic" title="Голосовой ввод">🎙</button>
         <button id="go">SEND</button>
     </div>
     
@@ -789,7 +799,7 @@
         <h3>ИСТОРИЯ ЧАТОВ</h3>
         <button class="btn" id="hn">＋ Новый чат</button>
         <div id="hl" style="display:flex;flex-direction:column;gap:8px"></div>
-        <button class="btn o" id="hc">Удалить все</button>
+        <button class="btn o" id="hc">Удалить все чаты</button>
         <button class="btn o" id="hx">Закрыть</button>
     </div>
 
@@ -826,13 +836,8 @@
         const ld = (k, d) => { try { return JSON.parse(LS[k]) ?? d } catch { return d } };
         const sv = (k, v) => { try { LS[k] = JSON.stringify(v) } catch (e) {} };
 
-        // Автоматический каскад моделей (без выбора в интерфейсе)
-        const GEMINI_MODELS = [
-            'gemini-3.8-flash', 
-            'gemini-3.7-flash', 
-            'gemini-2.5-flash', 
-            'gemini-flash-latest'
-        ];
+        // Автоматический каскад моделей
+        const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
         
         const P = {
             gemini: {n: 'Google Gemini (каскад)'},
@@ -1206,6 +1211,51 @@
         on('liveScr', 'onclick', toggleScreen);
         on('scrStop', 'onclick', stopScreen);
 
+        // Обработка картинок (скрепка)
+        on('imgBtn', 'onclick', () => $('imgFile').click());
+        on('imgDraftDel', 'onclick', () => {
+            attachedImg = null;
+            $('imgDraft').classList.remove('on');
+            $('imgFile').value = '';
+        });
+        on('imgFile', 'onchange', e => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                attachedImg = reader.result;
+                $('imgDraftThumb').src = attachedImg;
+                $('imgDraftName').textContent = file.name;
+                $('imgDraft').classList.add('on');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Микрофон (быстрый ввод)
+        on('mic', 'onclick', () => {
+            if (!SR) return alert('Голосовой ввод не поддерживается');
+            const r = new SR(); r.lang = 'ru-RU';
+            r.onresult = e => send(e.results[0][0].transcript);
+            r.start();
+        });
+
+        // История
+        on('bh', 'onclick', () => {
+            const l = $('hl'); l.innerHTML = '';
+            chats.forEach(c => {
+                const d = document.createElement('div'), s = document.createElement('span'), x = document.createElement('b');
+                d.className = 'row'; s.textContent = c.title; x.textContent = '✕';
+                s.onclick = () => { cur = c.id; render(); show('oh', 0) };
+                x.onclick = () => { chats = chats.filter(z => z !== c); if (cur === c.id) cur = chats[0]?.id; save(); show('oh', 0); render() };
+                d.append(s, x); l.append(d);
+            });
+            show('oh', 1);
+        });
+        on('hn', 'onclick', () => { newChat(); show('oh', 0) });
+        on('hc', 'onclick', () => { if(confirm('Удалить все?')) { chats=[]; cur=null; save(); show('oh', 0); render(); } });
+        on('hx', 'onclick', () => show('oh', 0));
+
+        // Быстрые команды
         document.querySelectorAll('.chip').forEach(b => {
             b.onclick = () => {
                 if (b.dataset.send) send(b.dataset.send);
@@ -1214,6 +1264,7 @@
             };
         });
 
+        // Инициализация
         window.onload = () => {
             $('prov').innerHTML = Object.entries(P).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('');
             syncPlusUI(); render();
