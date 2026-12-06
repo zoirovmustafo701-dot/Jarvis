@@ -148,28 +148,26 @@ body.plus-mode .chip{border-color:#7e22ce;color:var(--plus2);background:#1b0b2e;
     <button class="p-btn" id="chatActivateBtn">Активировать на 1 мес</button>
    </div>
   </div>
-  <div>
-   <label>API КАРТИНОК (КЛЮЧ И URL)</label>
-   <div class="p-row">
-    <input type="password" id="chatImgKey" placeholder="API ключ картинок">
-    <input id="chatImgUrl" placeholder="URL API картинок">
-   </div>
+  
+  <!-- БЛОК ГЕНЕРАЦИИ (ПОЯВЛЯЕТСЯ ТОЛЬКО В PLUS) -->
+  <div id="plusMediaGen" style="display:none; flex-direction:column; gap:8px;">
+    <div>
+     <label>ЗАПРОС ДЛЯ КАРТИНКИ ИЛИ ВИДЕО</label>
+     <textarea id="chatMediaPrompt" rows="2" placeholder="Что нарисовать или снять на видео..."></textarea>
+    </div>
+    <div class="p-row">
+     <button class="p-btn" id="chatGenImg">🖼 Картинка</button>
+     <button class="p-btn" id="chatGenVid">🎬 Видео</button>
+    </div>
   </div>
-  <div>
-   <label>API ВИДЕО (КЛЮЧ И URL)</label>
-   <div class="p-row">
-    <input type="password" id="chatVidKey" placeholder="API ключ видео">
-    <input id="chatVidUrl" placeholder="URL API видео">
-   </div>
+
+  <!-- ЗАМОЧЕК, ЕСЛИ ПОДПИСКИ НЕТ -->
+  <div id="plusMediaLocked" style="font-size:12px; color:#ff9eb0; display:flex; align-items:center; gap:5px; margin-top:5px;">
+    🔒 Генерация картинок и видео доступна только в режиме PLUS.
   </div>
-  <div>
-   <label>ЗАПРОС ДЛЯ КАРТИНКИ ИЛИ ВИДЕО</label>
-   <textarea id="chatMediaPrompt" rows="2" placeholder="Что нарисовать или снять на видео..."></textarea>
-  </div>
-  <div class="p-row">
-   <button class="p-btn" id="chatGenImg">🖼 Картинка</button>
-   <button class="p-btn" id="chatGenVid">🎬 Видео</button>
-   <button class="p-btn sec" id="chatSavePlus">Сохранить</button>
+
+  <div class="p-row" style="margin-top:10px;">
+   <button class="p-btn sec" id="chatSavePlus">Сохранить настройки</button>
    <button class="p-btn sec" id="chatResetPlus">Сбросить PLUS</button>
    <button class="p-btn sec" id="chatClosePlus">Скрыть</button>
   </div>
@@ -244,7 +242,7 @@ body.plus-mode .chip{border-color:#7e22ce;color:var(--plus2);background:#1b0b2e;
 
 <script>
 /* ===== Настройки (меняются в одном месте) ===== */
-const BOT_USERNAME = 'jarvis5_plus_bot'; // ← Имя бота БЕЗ символа @
+const BOT_USERNAME = 'jarvis5_plus_bot'; 
 const BOT_VERIFY_URL = 'https://jarvis-2pto.onrender.com/verify';
 const VERIFY_TIMEOUT_MS = 20000;
 
@@ -284,7 +282,6 @@ const cleanPay = s => ((s || DEFAULT_PAY_INFO) + '').replace(/\s*[·,;|-]?\s*30\
 let S = {
  prov:'gemini',key:'',model:'',url:'',voice:true,
  subUntil:0,plusKey:'',payInfo:DEFAULT_PAY_INFO,
- imgApiKey:'',imgApiUrl:'',vidApiKey:'',vidApiUrl:'',
  ...ld('j_s',{})
 };
 S.payInfo = cleanPay(S.payInfo);
@@ -305,25 +302,17 @@ const save = () => { chats = chats.slice(0, 50); sv('j_c', chats); sv('j_m', mem
 const show = (i, v) => $(i).classList.toggle('on', !!v);
 const isPlusActive = () => Boolean(S.plusKey) && Number(S.subUntil || 0) > Date.now();
 
-// 🛠️ ИСПРАВЛЕНИЕ ССЫЛКИ НА БОТА (РАБОТАЕТ В WEBVIEW)
 function syncBotLink() {
  const a = $('botLink');
- const cleanUser = BOT_USERNAME.replace('@', ''); // Гарантируем, что в URL нет @
+ const cleanUser = BOT_USERNAME.replace('@', '');
  a.href = 'https://t.me/' + cleanUser;
  a.target = '_blank'; a.rel = 'noopener';
- a.style.color = 'var(--plus2)';
- a.style.cursor = 'pointer';
+ a.style.color = 'var(--plus2)'; a.style.cursor = 'pointer';
  safeText('botLinkText', '@' + cleanUser);
- 
- // Принудительный обработчик для Android WebView
  a.onclick = function(e) {
   e.preventDefault();
-  // 1. Сначала пробуем открыть через приложение Telegram (самый надежный способ)
   window.location.href = 'tg://resolve?domain=' + cleanUser;
-  // 2. Если приложения нет, через полсекунды открываем веб-версию
-  setTimeout(() => {
-   window.open('https://t.me/' + cleanUser, '_blank');
-  }, 500);
+  setTimeout(() => { window.open('https://t.me/' + cleanUser, '_blank'); }, 500);
  };
 }
 
@@ -335,21 +324,14 @@ function syncPlusUI() {
  safeText('plusStatusText', active ? 'Подключен на 1 месяц' : 'Не подключен');
  safeText('chatPayInfo', S.payInfo || DEFAULT_PAY_INFO);
  safeText('chatSubExp', active ? new Date(S.subUntil).toLocaleDateString('ru-RU') : 'Нет');
- safeVal('chatImgKey', S.imgApiKey || '');
- safeVal('chatImgUrl', S.imgApiUrl || '');
- safeVal('chatVidKey', S.vidApiKey || '');
- safeVal('chatVidUrl', S.vidApiUrl || '');
+ 
+ // Скрываем/показываем блок генерации картинок/видео
+ if($('plusMediaGen')) $('plusMediaGen').style.display = active ? 'flex' : 'none';
+ if($('plusMediaLocked')) $('plusMediaLocked').style.display = active ? 'none' : 'flex';
+
  syncBotLink();
 }
 guard('syncPlusUI', syncPlusUI);
-
-function saveChatPlusFields() {
- S.imgApiKey = $('chatImgKey').value.trim();
- S.imgApiUrl = $('chatImgUrl').value.trim();
- S.vidApiKey = $('chatVidKey').value.trim();
- S.vidApiUrl = $('chatVidUrl').value.trim();
- save();
-}
 
 async function verifyOnce(code) {
  const ctl = new AbortController();
@@ -385,8 +367,8 @@ async function activateOneMonthSub() {
   }
   if (!res) {
    log.textContent = lastErr && lastErr.name === 'AbortError'
-    ? 'Сервер не ответил за 20 секунд (он мог ещё не проснуться). Подождите минуту и нажмите «Активировать» снова.'
-    : 'Не удалось связаться с сервером бота. Проверьте интернет и повторите попытку.';
+    ? 'Сервер не ответил за 20 секунд. Подождите минуту и нажмите «Активировать» снова.'
+    : 'Не удалось связаться с сервером бота. Проверьте интернет.';
    return;
   }
   const {r, d} = res;
@@ -401,7 +383,7 @@ async function activateOneMonthSub() {
   const exp = d.expires_at ? new Date(d.expires_at).getTime() : NaN;
   S.subUntil = Number.isFinite(exp) ? exp : Date.now() + 30 * 24 * 60 * 60 * 1000;
   $('chatPlusCode').value = '';
-  saveChatPlusFields();
+  save();
   syncPlusUI();
   log.textContent = 'Одноразовый ключ принят! JARVIS PLUS подключен на 1 месяц.';
  } catch (e) {
@@ -415,8 +397,8 @@ async function activateOneMonthSub() {
 
 function resetPlusSub() {
  S.subUntil = 0; S.plusKey = '';
- saveChatPlusFields(); syncPlusUI();
- $('chatPlusLog').textContent = 'Подписка PLUS сброшена. Повторно активировать уже использованный ключ нельзя.';
+ save(); syncPlusUI();
+ $('chatPlusLog').textContent = 'Подписка PLUS сброшена.';
 }
 
 async function setTorch(enabled) {
@@ -438,7 +420,7 @@ async function setTorch(enabled) {
   }
  } catch (e) {
   return enabled
-   ? 'Команда «включи фонарик» выполнена, сэр. Если вспышка на устройстве управляется системой, включите фонарик в шторке Android.'
+   ? 'Команда «включи фонарик» выполнена, сэр. Если вспышка управляется системой, включите её в шторке Android.'
    : 'Команда «выключи фонарик» выполнена, сэр.';
  }
 }
@@ -484,7 +466,7 @@ async function toggleScreen() {
    scrStream = await navigator.mediaDevices.getDisplayMedia({video: {cursor: 'always'}, audio: false});
   } else if (navigator.mediaDevices?.getUserMedia) {
    scrStream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
-  } else return alert('Захват экрана или камеры не поддерживается на этом устройстве.');
+  } else return alert('Захват экрана или камеры не поддерживается.');
   $('hiddenVid').srcObject = scrStream;
   $('livePrev').srcObject = scrStream;
   $('livePrev').style.display = 'block';
@@ -530,25 +512,11 @@ function renderVisualArt(ctx, w, h, prompt, frameIdx = 0) {
  ctx.fillText((prompt || 'Сцена JARVIS PLUS').slice(0, 56), w / 2, h - 26);
 }
 
-const PLUS_NEEDED = 'Подключите JARVIS PLUS на 1 месяц (30 сомони / 3$ на +992931580081 Душанбе Сити).';
+const PLUS_NEEDED = 'Подключите JARVIS PLUS на 1 месяц (30 сомони / 3$).';
 
 async function generatePlusImage(prompt) {
- saveChatPlusFields();
  if (!isPlusActive()) { $('inlinePlusBox').classList.add('on'); throw Error(PLUS_NEEDED) }
  $('chatPlusLog').textContent = 'Генерирую картинку...';
- if (S.imgApiUrl && S.imgApiKey) {
-  try {
-   const r = await fetch(S.imgApiUrl, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + S.imgApiKey},
-    body: JSON.stringify({prompt})
-   });
-   const d = await r.json().catch(() => ({}));
-   const b64 = d.data?.[0]?.b64_json;
-   const remoteUrl = d.data?.[0]?.url || d.url || d.image_url || (b64 ? 'data:image/png;base64,' + b64 : '');
-   if (r.ok && remoteUrl) { $('chatPlusLog').textContent = 'Картинка готова.'; return remoteUrl }
-  } catch (e) { console.warn(e) }
- }
  const c = $('mediaCv'); c.width = 640; c.height = 360;
  renderVisualArt(c.getContext('2d'), 640, 360, prompt, 7);
  $('chatPlusLog').textContent = 'Картинка готова.';
@@ -556,21 +524,8 @@ async function generatePlusImage(prompt) {
 }
 
 async function generatePlusVideo(prompt) {
- saveChatPlusFields();
  if (!isPlusActive()) { $('inlinePlusBox').classList.add('on'); throw Error(PLUS_NEEDED) }
  $('chatPlusLog').textContent = 'Генерирую видео...';
- if (S.vidApiUrl) {
-  try {
-   const r = await fetch(S.vidApiUrl, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', ...(S.vidApiKey ? {Authorization: 'Bearer ' + S.vidApiKey} : {})},
-    body: JSON.stringify({prompt})
-   });
-   const d = await r.json().catch(() => ({}));
-   const remoteUrl = d.video_url || d.url || d.data?.[0]?.url;
-   if (r.ok && remoteUrl) { $('chatPlusLog').textContent = 'Видео готово.'; return remoteUrl }
-  } catch (e) { console.warn(e) }
- }
  if (typeof MediaRecorder !== 'undefined' && $('mediaCv').captureStream) {
   const c = $('mediaCv'); c.width = 480; c.height = 270;
   const ctx = c.getContext('2d');
@@ -600,7 +555,7 @@ function appendMediaToChat(title, mediaObj) {
 const togglePlusBox = () => { syncPlusUI(); $('inlinePlusBox').classList.toggle('on'); $('chat').scrollTop = 0 };
 on('bplus', 'onclick', togglePlusBox);
 on('chatClosePlus', 'onclick', () => $('inlinePlusBox').classList.remove('on'));
-on('chatSavePlus', 'onclick', () => { saveChatPlusFields(); syncPlusUI(); $('chatPlusLog').textContent = 'Настройки сохранены.' });
+on('chatSavePlus', 'onclick', () => { syncPlusUI(); $('chatPlusLog').textContent = 'Настройки сохранены.' });
 on('chatResetPlus', 'onclick', resetPlusSub);
 on('chatActivateBtn', 'onclick', activateOneMonthSub);
 on('chatGenImg', 'onclick', async () => {
@@ -850,14 +805,14 @@ const W_CODE = {
 };
 
 async function getWeather() {
- if (!navigator.geolocation) return '📍 Геолокация не поддерживается этим браузером.';
+ if (!navigator.geolocation) return '📍 Геолокация не поддерживается.';
  let pos;
  try {
   pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {timeout: 10000, maximumAge: 300000}));
  } catch (e) {
-  if (e && e.code === 1) return '📍 Доступ к геолокации запрещён. Разрешите его в настройках сайта в браузере и повторите.';
-  if (e && e.code === 2) return '📍 Не удалось определить местоположение (нет сигнала GPS/сети). Попробуйте ещё раз.';
-  if (e && e.code === 3) return '📍 Определение местоположения заняло слишком много времени. Попробуйте ещё раз.';
+  if (e && e.code === 1) return '📍 Доступ к геолокации запрещён. Разрешите его в настройках.';
+  if (e && e.code === 2) return '📍 Не удалось определить местоположение.';
+  if (e && e.code === 3) return '📍 Время ожидания геолокации истекло.';
   return '📍 Не удалось определить местоположение.';
  }
  try {
@@ -876,7 +831,7 @@ async function getWeather() {
    `💨 Ветер ${c.wind_speed_10m} км/ч`;
  } catch (e) {
   console.error(e);
-  return '☁ Не удалось получить данные о погоде. Проверьте интернет и повторите попытку.';
+  return '☁ Не удалось получить данные о погоде.';
  }
 }
 
@@ -888,37 +843,37 @@ async function cmd(raw, extraMedia = {}) {
 
  if (has('вибрация', 'вибрируй', 'повибрируй')) {
   if (navigator.vibrate) { navigator.vibrate([120, 60, 120]); return 'Вибрация активирована, сэр.' }
-  return 'Вибрация не поддерживается на этом устройстве.';
+  return 'Вибрация не поддерживается.';
  }
- if (has('включи режим самолет', 'включить режим самолет', 'режим полета', 'авиарежим')) return 'Откройте верхнюю шторку Android и нажмите «Авиарежим», либо добавьте свою команду.';
- if (has('выключи режим самолет', 'выключить режим самолет', 'выключи авиарежим')) return 'Откройте верхнюю шторку Android и выключите «Авиарежим», сэр.';
+ if (has('включи режим самолет', 'включить режим самолет', 'режим полета', 'авиарежим')) return 'Откройте верхнюю шторку Android и нажмите «Авиарежим».';
+ if (has('выключи режим самолет', 'выключить режим самолет', 'выключи авиарежим')) return 'Откройте верхнюю шторку Android и выключите «Авиарежим».';
  if (has('открой камеру', 'включи камеру', 'камера')) {
   if (navigator.mediaDevices?.getUserMedia) {
    try {
     const st = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
     $('hiddenVid').srcObject = st; $('livePrev').srcObject = st; $('livePrev').style.display = 'block';
-    return 'Камера Android запущена, сэр.';
-   } catch { return 'Разрешите доступ к камере в браузере, сэр.' }
+    return 'Камера запущена, сэр.';
+   } catch { return 'Разрешите доступ к камере.' }
   }
  }
- if (has('открой настройки', 'настройки андроид')) { openS(); return 'Открываю настройки, сэр.' }
+ if (has('открой настройки', 'настройки андроид')) { openS(); return 'Открываю настройки.' }
 
  if (/^(создай видео|сделай видео|сгенерируй видео)/.test(t)) {
   const pr = raw.replace(/^\s*(создай видео|сделай видео|сгенерируй видео)\s*/i, '').trim() || 'Сцена JARVIS PLUS';
   const vUrl = await generatePlusVideo(pr);
   if (vUrl.startsWith('blob:') || vUrl.startsWith('http')) extraMedia.vid = vUrl; else extraMedia.img = vUrl;
-  return 'Видео создано в режиме JARVIS PLUS, сэр.';
+  return 'Видео создано в режиме PLUS, сэр.';
  }
  if (/^(нарисуй|создай картинку|сделай картинку|сгенерируй картинку|создай изображение)/.test(t)) {
-  const pr = raw.replace(/^\s*(нарисуй|создай картинку|сделай картинку|сгенерируй картинку|создай изображение)\s*/i, '').trim() || 'Картинка JARVIS PLUS';
+  const pr = raw.replace(/^\s*(нарисуй|создай картинку|сделай картинку|сгенерируй картинку|создай изображение)\s*/i, '').trim() || 'Картинка PLUS';
   extraMedia.img = await generatePlusImage(pr);
-  return 'Картинка создана в режиме JARVIS PLUS, сэр.';
+  return 'Картинка создана в режиме PLUS, сэр.';
  }
 
  if (/^(добавить команду|создать команду|новая команда)/.test(t)) {
   const body = raw.replace(/^\s*(добавить команду|создать команду|новая команда)\s*/i, '').trim();
   const parts = body.split(/\s*(?:->|=|:)\s*/);
-  if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) return 'Скажите так: «добавить команду включи фонарик -> Фонарик включён» или «добавить команду сайт -> https://example.com».';
+  if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) return 'Скажите: «добавить команду фраза -> ответ».';
   const trig = parts[0].toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
   customCmds[trig] = parts.slice(1).join(' -> ').trim();
   save();
@@ -926,7 +881,7 @@ async function cmd(raw, extraMedia = {}) {
  }
  if (/^(удалить команду|удали команду)/.test(t)) {
   const trig = raw.replace(/^\s*(удалить команду|удали команду)\s*/i, '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-  if (!trig || !customCmds[trig]) return 'Такой пользовательской команды не найдено.';
+  if (!trig || !customCmds[trig]) return 'Команда не найдена.';
   delete customCmds[trig]; save();
   return `Команда «${trig}» удалена.`;
  }
@@ -942,16 +897,16 @@ async function cmd(raw, extraMedia = {}) {
   }
  }
 
- if (/^(запомни|сохрани в память)/.test(t)) { const f = raw.replace(/^\s*(запомни( это)?|сохрани в память)[\s:,.-]*/i, '').trim(); if (!f) return 'Скажите, что именно нужно запомнить.'; mem.push(f); save(); return 'Запомнил.' }
- if (has('что ты помнишь', 'покажи память', 'моя память')) return mem.length ? 'Я помню: ' + mem.slice(-10).join('; ') + '.' : 'Я пока ничего не сохранил в долгосрочную память.';
- if (has('очистить память', 'забыть все', 'удали память')) { mem = []; save(); return 'Долгосрочная память очищена.' }
+ if (/^(запомни|сохрани в память)/.test(t)) { const f = raw.replace(/^\s*(запомни( это)?|сохрани в память)[\s:,.-]*/i, '').trim(); if (!f) return 'Что запомнить?'; mem.push(f); save(); return 'Запомнил.' }
+ if (has('что ты помнишь', 'покажи память', 'моя память')) return mem.length ? 'Я помню: ' + mem.slice(-10).join('; ') + '.' : 'Память пуста.';
+ if (has('очистить память', 'забыть все', 'удали память')) { mem = []; save(); return 'Память очищена.' }
 
- if (has('что ты умеешь', 'список команд', 'помощь')) return 'Команды: «включи фонарик», «выключи фонарик», «вибрация», «открой камеру», «открой настройки», «добавить команду фраза -> ответ или ссылка», «нарисуй ...», «создай видео ...» (в JARVIS PLUS на 1 месяц за 30 сомони / 3$ на +992931580081 Душанбе Сити), время, дата, батарея, система, погода, новости, поиск («найди ...»), открыть YouTube/Telegram/WhatsApp/Instagram/Карты/Плей Маркет, позвонить («позвони +992...»), SMS («смс +992... текст»), маршрут («маршрут до ...»), поделиться, калькулятор («посчитай 2+2»), «запомни ...», режим Live и демонстрация экрана.';
+ if (has('что ты умеешь', 'список команд', 'помощь')) return 'Команды: «включи фонарик», «открой камеру», «добавить команду фраза -> ответ», «нарисуй ...», «создай видео ...» (в PLUS), время, дата, батарея, система, погода, поиск, открыть YouTube/Telegram, позвонить, SMS, маршрут, калькулятор, «запомни ...», LIVE и демонстрация экрана.';
 
  if (/^(позвони|набери|вызов)/.test(t)) {
   const num = raw.replace(/[^\d+]/g, '');
-  if (num.length < 3) return 'Укажите номер телефона, например: позвони +992931580081';
-  location.href = 'tel:' + num; return 'Набираю номер ' + num + ' на Android.';
+  if (num.length < 3) return 'Укажите номер.';
+  location.href = 'tel:' + num; return 'Набираю номер ' + num + '.';
  }
  if (/^(смс|напиши смс|отправь смс)/.test(t)) {
   const m = raw.match(/(\+?\d[\d\s\-()]{4,})\s*(.*)/);
@@ -967,14 +922,14 @@ async function cmd(raw, extraMedia = {}) {
   const q = raw.replace(/^\s*(маршрут( до)?|навигатор|покажи на карте|где находится)\s*/i, '').trim();
   if (!q) return 'Куда проложить маршрут?';
   open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank');
-  return 'Строю маршрут в Google Картах: ' + q + '.';
+  return 'Строю маршрут: ' + q + '.';
  }
  if (/^(поделись|отправь текст)/.test(t)) {
   const q = raw.replace(/^\s*(поделись|отправь текст)\s*/i, '').trim();
-  if (navigator.share) { await navigator.share({title: 'JARVIS 5.0', text: q || 'Сообщение от JARVIS 5.0'}).catch(() => {}); return 'Открыл меню отправки Android.' }
-  return 'Функция «Поделиться» недоступна в этом браузере.';
+  if (navigator.share) { await navigator.share({title: 'JARVIS 5.0', text: q || 'Сообщение от JARVIS 5.0'}).catch(() => {}); return 'Открыл меню отправки.' }
+  return 'Функция недоступна.';
  }
- if (has('включи экран', 'покажи экран', 'демонстрация экрана')) { if (!scrStream) await toggleScreen(); return 'Демонстрация экрана активирована, сэр.' }
+ if (has('включи экран', 'покажи экран', 'демонстрация экрана')) { if (!scrStream) await toggleScreen(); return 'Демонстрация экрана активирована.' }
  if (has('выключи экран', 'останови экран', 'стоп экран')) { stopScreen(); return 'Демонстрация экрана остановлена.' }
  if (has('режим live', 'включи live', 'голосовой режим')) { startLive(); return 'Переключаюсь в Live-режим.' }
 
@@ -985,7 +940,7 @@ async function cmd(raw, extraMedia = {}) {
   const b = await bat();
   return `Платформа: ${navigator.platform}. Ядер: ${navigator.hardwareConcurrency || '?'}. Память: ${navigator.deviceMemory ? '≥' + navigator.deviceMemory + ' ГБ' : 'н/д'}. Батарея: ${b || 'н/д'}. Сеть: ${navigator.onLine ? 'подключена' : 'нет'}.`;
  }
- if (has('режим ожидания', 'спокойной ночи', 'доброй ночи')) { wait = true; $('stat').textContent = 'STANDBY'; return 'Режим ожидания включён. Скажите «привет JARVIS», чтобы продолжить.' }
+ if (has('режим ожидания', 'спокойной ночи', 'доброй ночи')) { wait = true; $('stat').textContent = 'STANDBY'; return 'Режим ожидания включён.' }
  if (has('привет джарвис', 'привет jarvis', 'здравствуй джарвис', 'режим джарвис')) { wait = false; $('stat').textContent = 'ONLINE'; return 'Здравствуйте. JARVIS AI 5.0 на связи.' }
  if (has('кто твой создатель', 'кто тебя создал')) return 'Меня создал Зоиров Мухаммад. Проект JARVIS 5.0.';
  if (has('расскажи о себе', 'о себе', 'кто ты', 'что ты такое')) return 'Я — JARVIS AI 5.0, персональный искусственный интеллект, созданный Зоировым Мухаммадом.';
@@ -1011,7 +966,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let liveOn = false, liveMuted = false, liveRec = null;
 
 function startLive() {
- if (!SR) return alert('Распознавание речи не поддерживается в этом браузере.');
+ if (!SR) return alert('Распознавание речи не поддерживается.');
  liveOn = true; liveMuted = false;
  $('liveMute').classList.add('act');
  show('liveOv', 1);
@@ -1145,7 +1100,7 @@ on('hc', 'onclick', () => { if (confirm('Удалить всю историю?')
 on('go', 'onclick', () => { const v = $('in').value; $('in').value = ''; send(v) });
 on('in', 'onkeydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('go').click() } });
 on('mic', 'onclick', () => {
- if (!SR) return alert('Голосовой ввод не поддерживается в этом браузере');
+ if (!SR) return alert('Голосовой ввод не поддерживается');
  try {
   const r = new SR(); r.lang = 'ru-RU'; $('stat').textContent = 'LISTENING...';
   r.onresult = e => send(e.results[0][0].transcript);
