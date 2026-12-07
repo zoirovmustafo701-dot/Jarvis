@@ -173,15 +173,15 @@ async def healthcheck(request: web.Request) -> web.Response:
 
 # --- 🚀 АВТО-ПИНГ (САМОПРОВЕРКА) ---
 async def self_ping():
-    """Каждые 10 минут бот пингует сам себя, чтобы Render не засыпал."""
+    """Пингует бота каждые 3 минуты, чтобы Render не засыпал."""
     url = os.environ.get("RENDER_EXTERNAL_URL")
     if not url:
-        print("⚠️ RENDER_EXTERNAL_URL не найден. Авто-пинг отключен (работает только локально).")
+        print("⚠️ RENDER_EXTERNAL_URL не найден. Авто-пинг отключен.")
         return
     
     print(f"🔄 Авто-пинг активирован для: {url}")
     while True:
-        await asyncio.sleep(600) # Ждем 10 минут (600 секунд)
+        await asyncio.sleep(180) # 180 секунд = 3 минуты (хочешь 1 минуту - поставь 60)
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url) as response:
@@ -206,7 +206,7 @@ async def main() -> None:
     # 3. Настраиваем HTTP сервер (aiohttp)
     web_app = web.Application()
     web_app.router.add_route("*", "/verify", verify_http)
-    web_app.router.add_get("/", healthcheck) # Для UptimeRobot
+    web_app.router.add_get("/", healthcheck) # Для UptimeRobot и пинга
     
     runner = web.AppRunner(web_app)
     await runner.setup()
